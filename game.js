@@ -222,7 +222,7 @@ function drawRuler(o) {
 var veh = null, pos = { korea: null, town: null, hill: null, ruler: null };
 function placeVeh(x, y, flip) {
   if (!veh || !veh.parentNode) { veh = NS('g', { 'class': 'veh' }); map.appendChild(veh); }
-  var s = G && G.cur && G.cur.mode === 'korea' ? 0.95 : 1.25;
+  var s = G && G.cur && G.cur.mode === 'korea' ? 1.3 : 1.25;
   veh.innerHTML = '<g transform="scale(' + (flip ? -s : s) + ' ' + s + ')">' + VG[S.veh] + '</g>';
   veh.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
   veh._p = [x, y];
