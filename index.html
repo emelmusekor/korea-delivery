@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>전국 한 바퀴 택배왕</title>
+<meta name="theme-color" content="#2a9df4">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- 시작 화면 -->
+  <section id="title" class="screen on">
+    <div class="sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i></div>
+    <div class="topbar"><button class="chip" id="t-sound" aria-label="소리"></button><div class="chip coinchip"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#ffc933" stroke="#c98a00" stroke-width="2"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="900" fill="#a86b00">원</text></svg><b id="t-coins">0</b></div></div>
+    <div class="logo"><div class="l1">전국 한 바퀴</div><div class="l2">택배왕</div></div>
+    <div id="t-scene"></div>
+    <div class="menu">
+      <button class="big green" id="go-a"><span class="ico" id="ico-a"></span><span>4학년<br><small>지도 읽기</small></span></button>
+      <button class="big orange" id="go-b"><span class="ico" id="ico-b"></span><span>5학년<br><small>우리나라 국토</small></span></button>
+    </div>
+    <div class="menu2">
+      <button class="pill" id="go-garage">차고</button>
+      <button class="pill" id="go-stamps">도장첩</button>
+    </div>
+    <a class="teacher" href="teacher.html">선생님</a>
+  </section>
+
+  <!-- 단계 고르기 -->
+  <section id="stages" class="screen">
+    <div class="topbar"><button class="chip" id="s-back">‹ 처음</button><div class="chip stitle" id="s-title"></div><div class="chip coinchip"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#ffc933" stroke="#c98a00" stroke-width="2"/></svg><b id="s-coins">0</b></div></div>
+    <div id="s-grid"></div>
+    <div class="menu2"><button class="pill" id="s-garage">차고</button><button class="pill" id="s-stamps">도장첩</button></div>
+  </section>
+
+  <!-- 차고 -->
+  <section id="garage" class="screen">
+    <div class="topbar"><button class="chip" id="g-back">‹ 뒤로</button><div class="chip stitle">차고</div><div class="chip coinchip"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#ffc933" stroke="#c98a00" stroke-width="2"/></svg><b id="g-coins">0</b></div></div>
+    <div id="g-grid"></div>
+  </section>
+
+  <!-- 도장첩 -->
+  <section id="stamps" class="screen">
+    <div class="topbar"><button class="chip" id="m-back">‹ 뒤로</button><div class="chip stitle" id="m-title">도장첩</div></div>
+    <div id="m-grid"></div>
+  </section>
+
+  <!-- 게임 -->
+  <section id="play" class="screen">
+    <div class="hud">
+      <button class="chip" id="p-back" aria-label="그만두기">‹</button>
+      <div class="hname" id="p-name"></div>
+      <div class="dots" id="p-dots"></div>
+      <div class="hearts" id="p-hearts"></div>
+      <div class="chip coinchip"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#ffc933" stroke="#c98a00" stroke-width="2"/></svg><b id="p-coins">0</b></div>
+      <button class="chip" id="p-sound" aria-label="소리"></button>
+    </div>
+    <div class="stagebox">
+      <div id="side">
+        <div class="orderrow">
+          <div class="mascot" id="p-mascot"></div>
+          <div class="card" id="p-card"><div class="ot" id="p-text"></div></div>
+        </div>
+        <div class="timer"><i id="p-tbar"></i><span id="p-combo"></span></div>
+        <div id="p-choices"></div>
+        <button class="hintbtn" id="p-hint"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffe066" stroke="#b58900" stroke-width="1.5"/><rect x="9" y="19" width="6" height="3" rx="1.5" fill="#b58900"/></svg><span>힌트</span><b id="p-hints">0</b></button>
+        <div id="p-legend"></div>
+      </div>
+      <div id="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 590" preserveAspectRatio="xMidYMid meet"></svg><div id="fx"></div><div id="toast"></div></div>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result" class="screen">
+    <div class="rbox">
+      <div class="rtitle" id="r-title"></div>
+      <div class="rstars" id="r-stars"></div>
+      <div class="rline" id="r-line1"></div>
+      <div class="rline" id="r-line2"></div>
+      <div id="r-new"></div>
+      <div id="r-miss"></div>
+      <div class="rbtns" id="r-btns"></div>
+    </div>
+  </section>
+
+  <div id="quit" class="modal"><div class="mbox"><div>배달을 그만둘까요?</div><div class="rbtns"><button class="big green small" id="q-no">계속해요</button><button class="big gray small" id="q-yes">그만둬요</button></div></div></div>
+  <pre id="log" style="display:none"></pre>
+</div>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>선생님 안내 - 전국 한 바퀴 택배왕</title>
+<style>
+body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#eef6ff;color:#26364d;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:6px 0 2px}h2{font-size:19px;margin:22px 0 6px;border-left:6px solid #2a9df4;padding-left:10px}
+.box{background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 2px 0 rgba(0,40,90,.15)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #cfe0f2;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e3f0ff}
+a.btn,button{display:inline-block;background:#2a9df4;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+button.red{background:#e0524a}
+small{color:#5b6b80}
+</style>
+</head>
+<body>
+<main>
+<a class="btn" href="index.html">게임으로</a>
+<h1>선생님 안내</h1>
+<small>수업 1차시(15~25분) 플레이용 · 기록은 각 기기에만 저장돼요(로그인·서버 없음)</small>
+
+<h2>이렇게 쓰세요</h2>
+<div class="box">
+<ol>
+<li>학생이 시작 화면에서 <b>4학년 지도 읽기</b> 또는 <b>5학년 우리나라 국토</b>를 고릅니다.</li>
+<li>주문서를 읽고 제한 시간 안에 지도에서 알맞은 곳을 눌러 배달합니다. 틀리거나 시간이 지나면 하트를 잃고, 정답 위치가 바로 반짝여요.</li>
+<li>틀린 주문은 한 번 더 나와요(다시 배달). 하트가 모두 없어지면 그 단계를 다시 도전합니다.</li>
+<li>코인으로 탈것(시간·힌트·하트가 늘어요)을 사고, 5학년 단계에서는 지역 도장을 모읍니다.</li>
+</ol>
+<small>선택형 주문은 1~4 숫자키로도 답할 수 있어요. 소리는 오른쪽 위 스피커 단추로 끄고 켭니다.</small>
+</div>
+
+<h2>학년·차시 추천</h2>
+<div class="box">
+<table>
+<tr><th>시간</th><th>4학년 지도 읽기</th><th>5학년 우리나라 국토</th></tr>
+<tr><td>1차시</td><td>1~5단계 (방위·칸 세기·범례 기호)</td><td>1~5단계 (시·도 이름·바다·도청 소재지)</td></tr>
+<tr><td>2차시</td><td>6~9단계 (축척·등고선 읽기)</td><td>6~9단계 (이웃·특산물·섬·산과 강)</td></tr>
+<tr><td>3차시</td><td>10~12단계 (종합·시험)</td><td>10~12단계 (산업·전국 일주·시험)</td></tr>
+</table>
+<small>단계는 앞 단계를 별 1개 이상으로 깨면 열려요. 이어서 하기는 같은 기기에서 자동으로 이어집니다.</small>
+</div>
+
+<h2>다루는 내용</h2>
+<div class="box">
+<table>
+<tr><th>4학년 지도 읽기</th><td>4방위·8방위, 지도에서 칸 수와 방향으로 위치 찾기, 범례와 지도 기호, 막대 축척(한 칸 = 실제 거리), 비율 축척(1:10,000 등)과 cm→m 변환, 등고선(높이 읽기·가장 높은 곳과 낮은 곳·간격과 경사)</td></tr>
+<tr><td>5학년 우리나라 국토</td><td>17개 시·도의 이름과 위치, 동·서·남해와 맞닿은 도, 바다가 없는 도, 도청 소재지와 주요 도시, 이웃한 시·도와 방위, 지역 특산물, 섬(제주도·울릉도·독도 등), 산맥·강·평야, 지역의 산업과 대표 장소</td></tr>
+</table>
+<small>시·도 지도는 위치 관계를 살려 단순하게 그린 그림입니다(실제 경계·크기와는 다릅니다). 동네 지도의 건물 기호는 게임 안 범례를 따르는 연습용이며, 실제 지형도 기호와 다를 수 있어요.</small>
+</div>
+
+<h2>수업 팁</h2>
+<div class="box">
+<ul>
+<li>이름표가 없는 단계(5-11, 5-12, 4-4, 4-5, 4-12)는 짝과 서로 위치를 말해 주며 하면 좋아요.</li>
+<li>결과 화면의 “다시 볼까요?”에 놓친 주문의 정답이 나옵니다. 정답률은 점수로 보여 주지 않아요.</li>
+<li>힌트는 단계마다 정해진 횟수만 쓸 수 있어요(탈것에 따라 늘어남).</li>
+</ul>
+</div>
+
+<h2>기기 기록</h2>
+<div class="box">
+<p>공용 기기에서 학생이 바뀔 때 기록을 지울 수 있어요.</p>
+<button class="red" id="reset">이 기기의 기록 모두 지우기</button> <span id="msg"></span>
+</div>
+</main>
+<script>
+document.getElementById('reset').onclick=function(){
+  if(!confirm('이 기기에 저장된 코인·별·도장 기록을 모두 지울까요?'))return;
+  try{localStorage.removeItem('korea-delivery:save');}catch(e){}
+  document.getElementById('msg').textContent='지웠어요.';
+};
+</script>
+</body>
+</html>
