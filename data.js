@@ -85,23 +85,24 @@ K.NAT = {
   ],
   rivers: [
     { name: '한강', pts: [[128.35, 37.0], [127.9, 37.0], [127.65, 37.3], [127.5, 37.5], [127.0, 37.52], [126.8, 37.62], [126.6, 37.75]], lab: [127.6, 37.65] },
-    { name: '낙동강', pts: [[128.95, 37.1], [128.8, 36.7], [128.5, 36.4], [128.4, 36.0], [128.45, 35.6], [128.7, 35.3], [128.95, 35.1]], lab: [128.28, 35.95] },
-    { name: '금강', pts: [[127.62, 35.7], [127.5, 36.1], [127.5, 36.4], [127.1, 36.45], [126.9, 36.3], [126.7, 35.99]], lab: [126.92, 36.18] },
-    { name: '영산강', pts: [[126.9, 35.3], [126.8, 35.15], [126.65, 35.0], [126.4, 34.8]], lab: [126.5, 35.0] },
-    { name: '섬진강', pts: [[127.4, 35.7], [127.45, 35.4], [127.65, 35.2], [127.75, 35.0], [127.75, 34.92]], lab: [127.85, 35.35] }
+    { name: '낙동강', pts: [[128.95, 37.1], [128.8, 36.7], [128.5, 36.4], [128.4, 36.0], [128.45, 35.6], [128.7, 35.3], [128.95, 35.1]], lab: [128.78, 36.18] },
+    { name: '금강', pts: [[127.62, 35.7], [127.5, 36.1], [127.5, 36.4], [127.1, 36.45], [126.9, 36.3], [126.7, 35.99]], lab: [126.2, 36.02] },
+    { name: '영산강', pts: [[126.9, 35.3], [126.8, 35.15], [126.65, 35.0], [126.4, 34.8]], lab: [126.02, 34.76] },
+    { name: '섬진강', pts: [[127.4, 35.7], [127.45, 35.4], [127.65, 35.2], [127.75, 35.0], [127.75, 34.92]], lab: [127.95, 34.66] }
   ],
   mountains: [
-    { name: '한라산', c: [126.55, 33.42] }, { name: '설악산', c: [128.45, 38.12] }, { name: '지리산', c: [127.73, 35.33] }
+    { name: '한라산', c: [126.55, 33.38], lab: [126.55, 33.06] }, { name: '설악산', c: [128.45, 38.12] }, { name: '지리산', c: [127.73, 35.33] }
   ],
   plains: [
-    { name: '호남평야', c: [126.85, 35.72], rx: 0.4, ry: 0.17 },
-    { name: '나주평야', c: [126.62, 34.98], rx: 0.2, ry: 0.12 },
-    { name: '김해평야', c: [128.85, 35.3], rx: 0.17, ry: 0.1 }
+    { name: '호남평야', c: [126.85, 35.72], rx: 0.4, ry: 0.17, lab: [126.14, 35.72] },
+    { name: '나주평야', c: [126.62, 34.98], rx: 0.2, ry: 0.12, lab: [125.98, 35.02] },
+    { name: '김해평야', c: [128.85, 35.3], rx: 0.17, ry: 0.1, lab: [129.12, 34.86] }
   ]
 };
 
 /* ---------- 말 도우미 ---------- */
 function jong(s) { var c = s.charCodeAt(s.length - 1); if (c < 0xAC00 || c > 0xD7A3) return 0; return (c - 0xAC00) % 28; }
+K.jong = jong;
 function ro(s) { var j = jong(s); return s + ((j === 0 || j === 8) ? '로' : '으로'); }
 K.ro = ro;
 
@@ -356,7 +357,7 @@ G.hill = function () {
 };
 G.hillq = function (rnd) {
   var out = [];
-  out.push(function () { return choiceOrder('서쪽과 동쪽 중, 경사가 더 가파른 쪽은 어디일까요?', ['서쪽', '동쪽'], rnd, { mode: 'hill', key: 'hq:steep' }); });
+  out.push(function () { return choiceOrder('서쪽과 동쪽 중, 경사가 더 가파른 쪽은 어디일까요?', ['서쪽', '동쪽'], rnd, { mode: 'hill', key: 'hq:steep', why: '서쪽의 등고선이 더 촘촘해요.' }); });
   out.push(function () { return choiceOrder('등고선이 촘촘할수록 땅의 경사는 어떨까요?', ['가파르다', '완만하다', '평평하다'], rnd, { mode: 'hill', key: 'hq:dense' }); });
   out.push(function () { return choiceOrder('등고선의 숫자가 클수록 땅은 어떨까요?', ['높다', '낮다'], rnd, { mode: 'hill', key: 'hq:num' }); });
   out.push(function () { return choiceOrder('등고선이 넓게 떨어져 있는 곳의 땅은 어떨까요?', ['완만하다', '가파르다'], rnd, { mode: 'hill', key: 'hq:wide' }); });
@@ -366,7 +367,7 @@ G.hillq = function (rnd) {
       var a = HH.filter(function (h) { return h.id === p[0]; })[0], b = HH.filter(function (h) { return h.id === p[1]; })[0];
       var d = Math.abs(b.level - a.level);
       var wrong = uniq([d + 100, d + 200, Math.max(100, d - 100), d + 300]).filter(function (x) { return x !== d; }).slice(0, 2);
-      return choiceOrder('「' + a.letter + '」 집과 「' + b.letter + '」 집의 높이 차이는 몇 m일까요?', [d + 'm', wrong[0] + 'm', wrong[1] + 'm'], rnd, { mode: 'hill', key: 'hq:d' + p.join('') });
+      return choiceOrder('「' + a.letter + '」 집과 「' + b.letter + '」 집의 높이 차이는 몇 m일까요?', [d + 'm', wrong[0] + 'm', wrong[1] + 'm'], rnd, { mode: 'hill', key: 'hq:d' + p.join(''), why: Math.max(a.level, b.level) + 'm − ' + Math.min(a.level, b.level) + 'm = ' + d + 'm' });
     });
   });
   return out;
@@ -383,7 +384,7 @@ G.scaleM = function (rnd) {
       [100, 200, 500].forEach(function (s) {
         out.push(function () {
           var ans = k * s, cand = uniq([(k + 1) * s, Math.max(s, (k - 1) * s), (k + 2) * s, k * s * 10]).filter(function (x) { return x !== ans; }).slice(0, 2);
-          return choiceOrder('한 칸은 실제 ' + fm(s) + '예요. 「' + nm(a.id) + '」에서 「' + nm(b.id) + '」까지 실제 거리는?', [fm(ans), fm(cand[0]), fm(cand[1])], rnd, { mode: 'town', key: 'sc:' + a.id + b.id + s, scale: s, from: a.id, to: b.id });
+          return choiceOrder('한 칸은 실제 ' + fm(s) + '예요. 「' + nm(a.id) + '」에서 「' + nm(b.id) + '」까지 실제 거리는?', [fm(ans), fm(cand[0]), fm(cand[1])], rnd, { mode: 'town', key: 'sc:' + a.id + b.id + s, scale: s, from: a.id, to: b.id, why: k + '칸 × ' + fm(s) + ' = ' + fm(ans) });
         });
       });
     });
@@ -396,7 +397,7 @@ G.scaleCm = function (rnd) {
     [2, 3, 4, 5, 6, 8].forEach(function (c) {
       out.push(function () {
         var m = c * N / 100, cand = uniq([m * 10, m / 10, m * 2, m * 5]).filter(function (x) { return x !== m && x >= 10 && x % 1 === 0; }).slice(0, 2);
-        return choiceOrder('축척이 1:' + N.toLocaleString('en-US') + '인 지도에서 ' + c + 'cm는 실제로 얼마일까요?', [fm(m), fm(cand[0]), fm(cand[1])], rnd, { mode: 'ruler', key: 'cm:' + N + ':' + c, cm: c, N: N });
+        return choiceOrder('축척이 1:' + N.toLocaleString('en-US') + '인 지도에서 ' + c + 'cm는 실제로 얼마일까요?', [fm(m), fm(cand[0]), fm(cand[1])], rnd, { mode: 'ruler', key: 'cm:' + N + ':' + c, cm: c, N: N, why: c + 'cm × ' + N.toLocaleString('en-US') + ' = ' + (c * N).toLocaleString('en-US') + 'cm = ' + fm(m) });
       });
     });
   });
@@ -411,7 +412,7 @@ function realize(item, rnd, kind) {
     var p = item.build, n8 = kind === 8;
     var all = n8 ? K.DIR4.concat(K.DIR8) : K.DIR4;
     var others = shuffle(all.filter(function (d) { return d !== p.name; }), rnd).slice(0, 3);
-    return choiceOrder('「' + nm(p.a) + '」에서 「' + nm(p.b) + '」은 어느 쪽에 있을까요?', [p.name + '쪽'].concat(others.map(function (d) { return d + '쪽'; })), rnd, { mode: 'town', key: item.key, from: p.a, to: p.b });
+    return choiceOrder('「' + nm(p.a) + '」에서 「' + nm(p.b) + '」' + (jong(nm(p.b)) ? '은' : '는') + ' 어느 쪽에 있을까요?', [p.name + '쪽'].concat(others.map(function (d) { return d + '쪽'; })), rnd, { mode: 'town', key: item.key, from: p.a, to: p.b });
   }
   return item;
 }
@@ -439,6 +440,8 @@ K.makeOrders = function (spec, rnd) {
       if (gk && seen[gk]) continue;
       var o = realize(c, rnd, arg);
       if (o.key && seen[o.key] && typeof c === 'function') continue;
+      if (seen['t:' + o.text]) continue;
+      seen['t:' + o.text] = 1;
       seen[o.key || k] = 1; seen[gk || k] = 1;
       o.src = name;
       out.push(o); got++;

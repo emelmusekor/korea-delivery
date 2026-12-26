@@ -138,10 +138,10 @@ function drawKorea(spec, nature) {
   // 자연
   if (nature) {
     var N = K.NAT;
-    N.plains.forEach(function (p) { var q = K.proj(p.c[0], p.c[1]); h += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + p.rx * 80 + '" ry="' + p.ry * 98 + '" fill="#fff7a8" fill-opacity=".55" stroke="#c9b400" stroke-dasharray="4 3" pointer-events="none"/><text class="natlab" x="' + q[0] + '" y="' + (q[1] + 3) + '">' + p.name + '</text>'; });
+    N.plains.forEach(function (p) { var q = K.proj(p.c[0], p.c[1]); h += '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="' + p.rx * 80 + '" ry="' + p.ry * 98 + '" fill="#fff7a8" fill-opacity=".55" stroke="#c9b400" stroke-dasharray="4 3" pointer-events="none"/>'; if (p.lab) q = K.proj(p.lab[0], p.lab[1]); h += '<text class="natlab" x="' + q[0] + '" y="' + (q[1] + 3) + '">' + p.name + '</text>'; });
     N.ranges.forEach(function (r) { h += '<polyline points="' + pts(r.pts) + '" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7" pointer-events="none"/>'; var q = K.proj(r.lab[0], r.lab[1]); h += '<text class="natlab" x="' + q[0] + '" y="' + q[1] + '" transform="rotate(70 ' + q[0] + ' ' + q[1] + ')">' + r.name + '</text>'; });
     N.rivers.forEach(function (r) { h += '<polyline points="' + pts(r.pts) + '" fill="none" stroke="#1a73e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>'; var q = K.proj(r.lab[0], r.lab[1]); h += '<text class="natlab" style="fill:#0b4aa3" x="' + q[0] + '" y="' + q[1] + '">' + r.name + '</text>'; });
-    N.mountains.forEach(function (m) { var q = K.proj(m.c[0], m.c[1]); h += '<path d="M' + (q[0] - 8) + ' ' + (q[1] + 6) + 'l8-14 8 14z" fill="#8a5a2b" stroke="#fff" stroke-width="1.4" pointer-events="none"/><text class="natlab" x="' + q[0] + '" y="' + (q[1] + 17) + '">' + m.name + '</text>'; });
+    N.mountains.forEach(function (m) { var q = K.proj(m.c[0], m.c[1]); h += '<path d="M' + (q[0] - 8) + ' ' + (q[1] + 6) + 'l8-14 8 14z" fill="#8a5a2b" stroke="#fff" stroke-width="1.4" pointer-events="none"/><text class="natlab" x="' + (m.lab ? K.proj(m.lab[0], m.lab[1])[0] : q[0]) + '" y="' + (m.lab ? K.proj(m.lab[0], m.lab[1])[1] : q[1] + 17) + '">' + m.name + '</text>'; });
   }
   // 바다 이름
   K.SEAL.forEach(function (s) { var q = K.proj(s[1], s[2]); h += '<text class="sealab" x="' + q[0] + '" y="' + q[1] + '">' + s[0] + '</text>'; });
@@ -149,7 +149,7 @@ function drawKorea(spec, nature) {
   if (spec.labels !== 'none') {
     K.R.forEach(function (r) {
       if (spec.labels === 'big' && r.kind !== '도') return;
-      var q = K.proj(r.lab[0], r.lab[1]);
+      var q = K.proj(r.lab[0], r.lab[1]); if (nature && r.id === 'jeju') q = K.proj(127.2, 33.36);
       h += '<text class="lab" x="' + q[0] + '" y="' + (q[1] + 4) + '" font-size="' + r.fs + '">' + r.short + '</text>';
     });
   }
@@ -299,7 +299,7 @@ var G_back = 'title';
 $('#g-grid').addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.eq) { S.veh = b.dataset.eq; save(); SFX.tap(); goGarage(G_back); }
-  if (b.dataset.buy) { var v = VID[b.dataset.buy]; if (S.coins >= v.price) { S.coins -= v.price; S.owned.push(v.id); S.veh = v.id; save(); SFX.buy(); goGarage(G_back); } else { SFX.bad(); } }
+  if (b.dataset.buy) { var v = VID[b.dataset.buy]; if (S.coins >= v.price) { S.coins -= v.price; S.owned.push(v.id); S.veh = v.id; save(); SFX.buy(); goGarage(G_back); } else { SFX.bad(); b.textContent = (v.price - S.coins) + ' 코인 모자라요'; setTimeout(function () { b.textContent = v.price + ' 코인'; }, 1400); } }
 });
 function stampSvg(r, cnt, sz) {
   var xs = r.poly.map(function (p) { return K.proj(p[0], p[1]); }), minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
@@ -338,7 +338,7 @@ function startStage(tr, idx) {
   $('#p-hearts').innerHTML = heartsHtml(); $('#p-dots').innerHTML = dotsHtml();
   $('#p-hints').textContent = G.hints; $('#p-hint').classList.toggle('off', G.hints <= 0);
   $('#p-legend').classList.remove('on');
-  setTimeout(nextOrder, 350 * SPD);
+  var mine = G; setTimeout(function () { if (G === mine) nextOrder(); }, 350 * SPD);
 }
 
 function renderMap(o) {
@@ -388,7 +388,7 @@ function nextOrder() {
 }
 function tick() {
   if (!G || G.locked) return;
-  if (document.hidden) { return; }
+  if (document.hidden || G.pausedAt) { return; }
   var left = G.timeMax - (Date.now() - G.t0 - G.paused) / 1000, f = Math.max(0, left / G.timeMax);
   var b = $('#p-tbar'); b.style.width = (f * 100) + '%'; b.className = f < .25 ? 'low' : f < .5 ? 'mid' : '';
   if (left < 3 && !AUTO) { $('.timer').classList.add('warn'); if (Math.floor(left * 10) % 10 === 0) SFX.tick(); }
@@ -435,15 +435,29 @@ function toast(t, ms) { var e = $('#toast'); e.textContent = t; e.classList.add(
 
 map.addEventListener('click', function (e) {
   if (!G || G.locked || !G.cur || G.cur.kind !== 'tap') return;
+  if (G.pausedAt) return;
   var el = e.target.closest('[data-id]'); if (!el) return;
-  tapEl(el, e);
+  tapEl(nearCity(el, e));
 });
 map.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var el = e.target.closest('[data-id]'); if (el && G && !G.locked && G.cur.kind === 'tap') { e.preventDefault(); tapEl(el); } } });
+// 휴대폰에서 광역시는 손톱보다 작다. 정답 도시에서 16px 안쪽을 누르면 그 도시를 누른 것으로 본다.
+function nearCity(el, e) {
+  var o = G.cur; if (!e || o.mode !== 'korea' || isOk(o, el)) return el;
+  var best = el, bd = 16, w = $('#mapwrap').getBoundingClientRect();
+  targetEls(o).forEach(function (t) {
+    var r = K.RID[t.dataset.id]; if (r && r.kind === '도') return;
+    var c = elCenter(t, o), p = svgToPx(c[0], c[1]), d = Math.hypot(e.clientX - w.left - p[0], e.clientY - w.top - p[1]);
+    if (d < bd) { bd = d; best = t; }
+  });
+  return best;
+}
 function tapEl(el) {
   SFX.tap();
   var o = G.cur;
   result(isOk(o, el), el, 'tap');
 }
+// 정답을 다 봤으면 지도를 눌러 바로 다음 주문으로
+$('#mapwrap').addEventListener('click', function (e) { if (G && G.skip && !G.pausedAt && Date.now() - G.missAt > 900) { e.stopPropagation(); G.skip(); } }, true);
 $('#p-choices').addEventListener('click', function (e) {
   var b = e.target.closest('.choice'); if (!b || !G || G.locked) return;
   choose(+b.dataset.i);
@@ -492,13 +506,15 @@ function result(ok, el, how) {
     // 도장
     var stampRegion = null;
     if (o.mode === 'korea' && el && el.dataset) stampRegion = el.dataset.region;
+    var gNow = G;
     function after() {
+      if (G !== gNow) return;
       if (stampRegion) {
         var had = S.stamps[stampRegion] || 0; S.stamps[stampRegion] = had + 1; save();
         if (!had) { G.newStamps.push(stampRegion); SFX.stamp(); toast('새 도장! ' + K.RID[stampRegion].full, 1400); }
       }
       setHud();
-      setTimeout(nextOrder, (G.streak >= 3 ? 650 : 400) * SPD);
+      setTimeout(function () { if (G === gNow) nextOrder(); }, (G.streak >= 3 ? 650 : 400) * SPD);
     }
     if (G.streak >= 3) { SFX.combo(Math.min(G.streak, 8)); $('#p-combo').textContent = '연속 ' + G.streak + '!'; var vb = map.viewBox.baseVal; fx(vb.width / 2, vb.height * (o.mode === 'korea' ? 0.06 : 0.1), '연속 ' + G.streak + '!', false, true); } else $('#p-combo').textContent = '';
     if (tgt) { pos[o.mode] = tgt; fx(tgt[0], tgt[1] - 16, '+' + gain, true); moveVeh(tgt, 800, after); }
@@ -506,18 +522,21 @@ function result(ok, el, how) {
     if (o.retry) toast('다시 배달 성공! 멋져요', 1200);
     setHud();
   } else {
-    SFX.bad();
+    SFX.bad(); G.missAt = Date.now();
     G.streak = 0; $('#p-combo').textContent = ''; G.hearts--; G.lost++; G.dots[o.dotIdx] = 'bad';
-    var named = (how === 'tap' && el) ? '여긴 「' + (el.dataset.name) + '」이에요. ' : (how === 'time' ? '시간이 다 됐어요. ' : '');
+    var named = (how === 'tap' && el) ? '여긴 「' + (el.dataset.name) + '」' + (K.jong(el.dataset.name) ? '이에요. ' : '예요. ') : (how === 'time' ? '시간이 다 됐어요. ' : '');
     var ans = answerText(o);
-    toast(named + '정답: ' + ans, 2300);
+    var rest = o.why ? 4200 : 2600;
+    toast(named + '정답: ' + ans + (o.why ? '\n' + o.why : ''), rest);
     if (el) el.classList.add('bad');
     if (o.kind === 'tap') { targetEls(o).forEach(function (e) { e.classList.add('good'); }); }
     else { var bs = $('#p-choices').children; o.choices.forEach(function (c, i) { if (c.ok) bs[i].classList.add('good'); }); }
-    G.misses.push({ text: o.text, ans: ans });
+    G.misses.push({ text: o.text, ans: ans, why: o.why });
     if (!o.retry) { var again = {}; for (var k in o) again[k] = o[k]; again.retry = true; G.queue.push(again); G.dots.push(''); again.dotIdx = G.dots.length - 1; G.total++; G.dots[o.dotIdx] = 'bad'; }
     setHud();
-    setTimeout(nextOrder, 2300 * SPD);
+    var g0 = G, done = false;
+    G.skip = function () { if (done) return; done = true; if (G === g0) { G.skip = null; $('#toast').classList.remove('on'); nextOrder(); } };
+    setTimeout(G.skip, rest * SPD);
   }
 }
 
@@ -551,13 +570,13 @@ function finish(win) {
 }
 function showResult(win, stars, bonus) {
   show('result');
-  $('#r-title').textContent = win ? '배달 완료!' : '트럭이 멈췄어요';
+  $('#r-title').textContent = !win ? '배달이 멈췄어요' : G.idx === 11 ? (G.track === 'a' ? '지도왕이 됐어요!' : '택배왕이 됐어요!') : '배달 완료!';
   $('#r-stars').innerHTML = win ? starSvg(stars >= 1, 64) + starSvg(stars >= 2, 64) + starSvg(stars >= 3, 64) : '<svg viewBox="-26 -22 52 44" width="120" height="76">' + VG[S.veh] + '</svg>';
   $('#r-line1').textContent = win ? '배달한 상자 ' + G.done + '개 · 코인 +' + G.coins : '괜찮아요! 코인 +' + G.coins + '은 가져가요';
-  $('#r-line2').textContent = win ? (G.best >= 3 ? '최고 연속 ' + G.best + '번!' : (stars === 3 ? '하트를 하나도 안 잃었어요!' : '')) : '다시 하면 더 잘할 수 있어요!';
+  $('#r-line2').textContent = win ? (G.best >= 3 ? '최고 연속 ' + G.best + '번!' : (stars === 3 ? '하트를 하나도 안 잃었어요!' : '한 번도 안 틀리면 별이 3개예요.')) : '다시 하면 더 잘할 수 있어요!';
   var nh = ''; G.newStamps.forEach(function (id) { nh += stampSvg(K.RID[id], 1); });
   $('#r-new').innerHTML = nh;
-  var mh = G.misses.slice(0, 3).map(function (m) { return '· ' + esc(m.text.replace(/ ?배달해요!?$/, '').replace(/!$/, '')) + ' → <b>' + esc(m.ans) + '</b>'; }).join('<br>');
+  var mh = G.misses.slice(0, 3).map(function (m) { return '· ' + esc(m.text.replace(/ ?배달해요!?$/, '').replace(/!$/, '')) + ' → <b>' + esc(m.ans) + '</b>' + (m.why ? ' <span class="why">' + esc(m.why) + '</span>' : ''); }).join('<br>');
   var mb = $('#r-miss'); mb.innerHTML = mh ? '<div>다시 볼까요?</div>' + mh : ''; mb.classList.toggle('on', !!mh);
   var hasNext = win && G.idx + 1 < K.STAGES[G.track].length;
   var bt = '';
