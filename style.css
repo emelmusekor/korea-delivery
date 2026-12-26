@@ -24,7 +24,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-off
 .c1{top:14%;left:-120px}.c2{top:28%;left:-120px;animation-delay:-15s;transform:scale(.7)}.c3{top:8%;left:-120px;animation-delay:-28s;transform:scale(1.2)}
 @keyframes drift{to{left:110%}}
 .logo{position:relative;z-index:2;text-align:center;margin-top:4vh;line-height:1}
-.l1{font-size:clamp(26px,5vw,44px);color:#fff;-webkit-text-stroke:7px #1b5fa8;paint-order:stroke fill;text-shadow:0 5px 0 #1b5fa8;letter-spacing:2px}
+.l1{font-size:clamp(26px,5vw,44px);color:#fff;-webkit-text-stroke:7px #1b5fa8;paint-order:stroke fill;text-shadow:0 5px 0 #1b5fa8;letter-spacing:2px;margin-bottom:.35em}
 .l2{font-size:clamp(54px,11vw,104px);color:#ffd23f;-webkit-text-stroke:10px #c1471b;paint-order:stroke fill;text-shadow:0 7px 0 #c1471b;letter-spacing:4px;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
 #t-scene{position:relative;z-index:1;flex:1;width:100%;min-height:80px}

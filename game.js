@@ -115,7 +115,10 @@ var map = $('#map');
 var MV = { korea: '0 0 540 590', town: '0 0 540 440', hill: '0 0 540 440', ruler: '0 0 540 440' };
 var cellC = function (c, r) { var t = K.T; return [t.ox + c * t.cell + t.cell / 2, t.oy + r * t.cell + t.cell / 2]; };
 
-function drawKorea(spec, nature) {
+// 휴대폰처럼 좁고 긴 화면에서는 먼 섬이 필요 없는 단계의 지도를 육지에 맞춰 크게 그린다.
+var KCROP = '104 0 350 590';
+function useCrop(spec) { var b = $('#mapwrap').getBoundingClientRect(); return b.width / b.height < 0.8 && !spec.slots.some(function (s) { return s[0] === 'isl'; }); }
+function drawKorea(spec, nature, crop) {
   var h = '<defs><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="590"><stop offset="0" stop-color="#58c3f5"/><stop offset="1" stop-color="#2d8fdc"/></linearGradient><filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0a3a70" flood-opacity=".4"/></filter></defs>';
   h += '<rect x="-1200" y="-1200" width="2940" height="2990" fill="url(#seag)"/>';
   for (var i = 0; i < 9; i++) h += '<path class="wave" style="animation-delay:' + (-i * .7) + 's" d="M' + (20 + (i * 97) % 480) + ' ' + (30 + (i * 151) % 540) + 'q10-8 20 0t20 0t20 0" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
@@ -144,7 +147,7 @@ function drawKorea(spec, nature) {
     N.mountains.forEach(function (m) { var q = K.proj(m.c[0], m.c[1]); h += '<path d="M' + (q[0] - 8) + ' ' + (q[1] + 6) + 'l8-14 8 14z" fill="#8a5a2b" stroke="#fff" stroke-width="1.4" pointer-events="none"/><text class="natlab" x="' + (m.lab ? K.proj(m.lab[0], m.lab[1])[0] : q[0]) + '" y="' + (m.lab ? K.proj(m.lab[0], m.lab[1])[1] : q[1] + 17) + '">' + m.name + '</text>'; });
   }
   // 바다 이름
-  K.SEAL.forEach(function (s) { var q = K.proj(s[1], s[2]); h += '<text class="sealab" x="' + q[0] + '" y="' + q[1] + '">' + s[0] + '</text>'; });
+  K.SEAL.forEach(function (s) { var q = !crop ? K.proj(s[1], s[2]) : s[0] === '서해' ? [130, 262] : s[0] === '동해' ? [426, 140] : K.proj(s[1], s[2]); h += '<text class="sealab" x="' + q[0] + '" y="' + q[1] + '">' + s[0] + '</text>'; });
   // 이름표
   if (spec.labels !== 'none') {
     K.R.forEach(function (r) {
@@ -154,7 +157,7 @@ function drawKorea(spec, nature) {
     });
   }
   // 나침반
-  h += '<g transform="translate(46 505)" pointer-events="none"><circle r="30" fill="#fff" fill-opacity=".85" stroke="#2a7fc0" stroke-width="2"/><path d="M0-24l6 24h-12z" fill="#e63946"/><path d="M0 24l6-24h-12z" fill="#7a8ca3"/><text y="-30" font-size="14" text-anchor="middle" fill="#e63946" font-weight="900">북</text><text x="40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">동</text><text x="-40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">서</text><text y="44" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">남</text></g>';
+  h += '<g transform="translate(' + (crop ? '404' : '46') + ' 505)" pointer-events="none"><circle r="30" fill="#fff" fill-opacity=".85" stroke="#2a7fc0" stroke-width="2"/><path d="M0-24l6 24h-12z" fill="#e63946"/><path d="M0 24l6-24h-12z" fill="#7a8ca3"/><text y="-30" font-size="14" text-anchor="middle" fill="#e63946" font-weight="900">북</text><text x="40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">동</text><text x="-40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">서</text><text y="44" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">남</text></g>';
   map.innerHTML = h;
 }
 
@@ -222,13 +225,13 @@ function drawRuler(o) {
 var veh = null, pos = { korea: null, town: null, hill: null, ruler: null };
 function placeVeh(x, y, flip) {
   if (!veh || !veh.parentNode) { veh = NS('g', { 'class': 'veh' }); map.appendChild(veh); }
-  var s = G && G.cur && G.cur.mode === 'korea' ? 1.3 : 1.25;
+  var s = G && G.cur && G.cur.mode === 'korea' ? 1.05 : 1.25;
   veh.innerHTML = '<g transform="scale(' + (flip ? -s : s) + ' ' + s + ')">' + VG[S.veh] + '</g>';
   veh.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
   veh._p = [x, y];
 }
 function startPos(mode, o) {
-  if (mode === 'korea') return pos.korea || K.proj(127.4, 36.3);
+  if (mode === 'korea') return pos.korea || K.proj(126.05, 37.0); // 서해에서 출발: 대전·세종을 가리지 않게
   if (mode === 'town') { var f = o && o.from ? K.cellOf(o.from) : (pos.town ? null : K.cellOf('post')); if (f) return cellC(f[0], f[1]); return pos.town; }
   if (mode === 'hill') return pos.hill || [48, 345];
   return [60, 238];
@@ -343,9 +346,10 @@ function startStage(tr, idx) {
 
 function renderMap(o) {
   var spec = G.spec;
-  map.setAttribute('viewBox', MV[o.mode]);
+  var crop = o.mode === 'korea' && useCrop(spec);
+  map.setAttribute('viewBox', crop ? KCROP : MV[o.mode]);
   veh = null;
-  if (o.mode === 'korea') drawKorea(spec, spec.nature);
+  if (o.mode === 'korea') drawKorea(spec, spec.nature, crop);
   else if (o.mode === 'town') drawTown(spec, o.scale || (spec.slots.some(function (s) { return s[0] === 'steps' && s[1] && s[1].m; }) ? 100 : 100));
   else if (o.mode === 'hill') drawHill();
   else drawRuler(o);
@@ -423,7 +427,7 @@ function isOk(o, el) {
 function svgToPx(x, y) {
   var r = map.getBoundingClientRect(), vb = map.viewBox.baseVal, s = Math.min(r.width / vb.width, r.height / vb.height);
   var ox = (r.width - vb.width * s) / 2, oy = (r.height - vb.height * s) / 2, w = $('#mapwrap').getBoundingClientRect();
-  return [r.left - w.left + ox + x * s, r.top - w.top + oy + y * s];
+  return [r.left - w.left + ox + (x - vb.x) * s, r.top - w.top + oy + (y - vb.y) * s];
 }
 function fx(x, y, text, spark, big) {
   var p = svgToPx(x, y), box = $('#fx');
@@ -516,7 +520,7 @@ function result(ok, el, how) {
       setHud();
       setTimeout(function () { if (G === gNow) nextOrder(); }, (G.streak >= 3 ? 650 : 400) * SPD);
     }
-    if (G.streak >= 3) { SFX.combo(Math.min(G.streak, 8)); $('#p-combo').textContent = '연속 ' + G.streak + '!'; var vb = map.viewBox.baseVal; fx(vb.width / 2, vb.height * (o.mode === 'korea' ? 0.06 : 0.1), '연속 ' + G.streak + '!', false, true); } else $('#p-combo').textContent = '';
+    if (G.streak >= 3) { SFX.combo(Math.min(G.streak, 8)); $('#p-combo').textContent = '연속 ' + G.streak + '!'; var vb = map.viewBox.baseVal; fx(vb.x + vb.width / 2, vb.height * (o.mode === 'korea' ? 0.06 : 0.1), '연속 ' + G.streak + '!', false, true); } else $('#p-combo').textContent = '';
     if (tgt) { pos[o.mode] = tgt; fx(tgt[0], tgt[1] - 16, '+' + gain, true); moveVeh(tgt, 800, after); }
     else { fx(veh ? veh._p[0] : 200, veh ? veh._p[1] - 18 : 200, '+' + gain, true); hop(after); }
     if (o.retry) toast('다시 배달 성공! 멋져요', 1200);
@@ -572,7 +576,7 @@ function showResult(win, stars, bonus) {
   show('result');
   $('#r-title').textContent = !win ? '배달이 멈췄어요' : G.idx === 11 ? (G.track === 'a' ? '지도왕이 됐어요!' : '택배왕이 됐어요!') : '배달 완료!';
   $('#r-stars').innerHTML = win ? starSvg(stars >= 1, 64) + starSvg(stars >= 2, 64) + starSvg(stars >= 3, 64) : '<svg viewBox="-26 -22 52 44" width="120" height="76">' + VG[S.veh] + '</svg>';
-  $('#r-line1').textContent = win ? '배달한 상자 ' + G.done + '개 · 코인 +' + G.coins : '괜찮아요! 코인 +' + G.coins + '은 가져가요';
+  $('#r-line1').textContent = win ? '배달한 상자 ' + G.done + '개 · 코인 +' + G.coins : '괜찮아요!' + (G.coins ? ' 코인 +' + G.coins + '은 가져가요' : '');
   $('#r-line2').textContent = win ? (G.best >= 3 ? '최고 연속 ' + G.best + '번!' : (stars === 3 ? '하트를 하나도 안 잃었어요!' : '한 번도 안 틀리면 별이 3개예요.')) : '다시 하면 더 잘할 수 있어요!';
   var nh = ''; G.newStamps.forEach(function (id) { nh += stampSvg(K.RID[id], 1); });
   $('#r-new').innerHTML = nh;
