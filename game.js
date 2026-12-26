@@ -232,7 +232,7 @@ function placeVeh(x, y, flip) {
   var s = G && G.cur && G.cur.mode === 'korea' ? 1.05 : 1.25;
   veh.innerHTML = '<g transform="scale(' + (flip ? -s : s) + ' ' + s + ')">' + VG[S.veh] + '</g>';
   var md = G && G.cur && G.cur.mode; // 도착한 곳의 이름을 가리지 않게 조금 비켜 세운다
-  veh.setAttribute('transform', 'translate(' + (md === 'hill' ? Math.max(x - 26, map.viewBox.baseVal.x + 21) : x) + ' ' + (md === 'town' ? y - 8 : md === 'korea' ? y - 16 : y) + ')');
+  veh.setAttribute('transform', 'translate(' + (md === 'hill' ? Math.max(x - 26, map.viewBox.baseVal.x + 21) : x) + ' ' + (md === 'town' ? y - 8 : md === 'korea' ? y - 23 : y) + ')');
   veh._p = [x, y];
 }
 function startPos(mode, o) {
