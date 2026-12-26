@@ -226,6 +226,7 @@ function drawRuler(o) {
 }
 
 /* ---------- 탈것 이동 ---------- */
+var VOFF = { busan: [34, 33], daejeon: [28, 22], sejong: [0, -7] }; // 도착한 곳과 이웃 도시 이름을 가리지 않게 비켜 세운다
 var veh = null, pos = { korea: null, town: null, hill: null, ruler: null };
 function placeVeh(x, y, flip) {
   if (!veh || !veh.parentNode) { veh = NS('g', { 'class': 'veh' }); map.appendChild(veh); }
@@ -512,7 +513,7 @@ function result(ok, el, how) {
     gain += bonus; G.coins += gain; S.coins += gain; save();
     G.dots[o.dotIdx] = 'ok';
     var tgt = null, tel = null;
-    if (o.kind === 'tap') { tel = el; tgt = elCenter(el, o); tel.classList.add('good'); }
+    if (o.kind === 'tap') { tel = el; tgt = elCenter(el, o); var off = VOFF[el.dataset.id]; if (off) tgt = [tgt[0] + off[0], tgt[1] + off[1]]; tel.classList.add('good'); }
     else { el.classList.add('good'); tgt = null; if (o.mode === 'ruler') tgt = [60 + o.cm * 50, 238]; else if (o.mode === 'town' && o.to) { var tcc = K.cellOf(o.to); tgt = cellC(tcc[0], tcc[1]); } }
     // 도장
     var stampRegion = null;
