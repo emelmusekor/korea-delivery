@@ -1,5 +1,5 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;color:#26364d;background:#2a9df4;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Jua','Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;font-weight:800;color:#26364d;background:#2a9df4;touch-action:manipulation;user-select:none;-webkit-user-select:none;word-break:keep-all;overflow-wrap:break-word}
 #app{position:fixed;inset:0;overflow:hidden}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen.on{display:flex}
@@ -37,14 +37,14 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-off
 .big.green{background:linear-gradient(#4fd16b,#27a64a)}.big.orange{background:linear-gradient(#ffa23b,#ee6f12)}.big.gray{background:linear-gradient(#9aa7b8,#6f7c8e)}
 .big.small{min-width:0;padding:10px 20px;font-size:20px}
 .ico{width:54px;height:54px;flex:none}
-.teacher{position:absolute;left:12px;bottom:8px;font-size:14px;color:#0f3d22;background:rgba(255,255,255,.75);border-radius:999px;z-index:3;text-decoration:none;padding:8px 16px}
+.teacher{position:absolute;left:12px;bottom:8px;font-size:14px;color:#0f3d22;background:rgba(255,255,255,.75);border-radius:999px;z-index:3;text-decoration:none;padding:0 16px;min-height:40px;display:flex;align-items:center}
 
 /* 단계 고르기 */
 #stages{background:linear-gradient(#58b8ff,#b8ecff 60%,#9be39f)}
 #s-grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:12px 18px;align-content:center;max-width:760px;margin:0 auto;width:100%}
 .node{position:relative;aspect-ratio:1/1;border-radius:28px;background:linear-gradient(#fff,#e7f3ff);box-shadow:0 6px 0 rgba(0,60,120,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:clamp(22px,5vw,34px);min-height:0}
 .node:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,60,120,.3)}
-.node small{font-size:clamp(10px,2.2vw,13px);line-height:1.05;text-align:center;padding:0 4px;opacity:.85}
+.node small{font-size:clamp(12px,2.2vw,15px);line-height:1.1;word-break:keep-all;text-align:center;padding:0 4px;opacity:.85}
 .node.lock{background:#cfd9e5;color:#8a97a8;box-shadow:0 6px 0 rgba(60,80,100,.25)}
 .node.next{background:linear-gradient(#ffe680,#ffc233);animation:pop 1.2s ease-in-out infinite}
 .nstars{display:flex;gap:1px;height:16px}
@@ -116,6 +116,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-off
 @keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(180deg) scale(.2);opacity:0}}
 
 /* 지도 요소 */
+#map [tabindex]{outline:none}
+.reg:focus-visible path,.isl:focus-visible ellipse:first-child,.bld:focus-visible .blk,.hh:focus-visible .hbadge{stroke:#26364d;stroke-width:4}
 .reg path{stroke:#fff;stroke-width:1.8;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
 .reg:hover path{filter:brightness(1.12)}
 .reg.good path,.isl.good ellipse,.bld.good .blk,.hh.good .hbadge{animation:glow .5s ease-in-out infinite alternate;stroke:#fff35c;stroke-width:4}
@@ -123,8 +125,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-off
 @keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.55) drop-shadow(0 0 6px #fff35c)}}
 @keyframes badflash{30%{filter:brightness(.6) saturate(2) hue-rotate(-30deg)}}
 .lab{font-weight:900;fill:#26364d;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}
-.sealab{font-size:15px;fill:#fff;opacity:.9;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#2a7fc0;stroke-width:3px;pointer-events:none}
-.natlab{font-size:12.5px;font-weight:900;fill:#5b3a12;paint-order:stroke;stroke:#fff;stroke-width:2.5px;text-anchor:middle;pointer-events:none}
+.sealab{font-size:17px;fill:#fff;opacity:.9;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#2a7fc0;stroke-width:3px;pointer-events:none}
+.natlab{font-size:14px;font-weight:900;fill:#5b3a12;paint-order:stroke;stroke:#fff;stroke-width:2.5px;text-anchor:middle;pointer-events:none}
 .isl ellipse{fill:#9bd36e;stroke:#fff;stroke-width:1.6;cursor:pointer}
 .isl ellipse.hit{fill:transparent;stroke:none}
 .bld .blk{stroke-width:3;cursor:pointer}
@@ -174,7 +176,9 @@ button:focus-visible,[tabindex]:focus-visible{outline:4px solid #fff;outline-off
   .big{padding:8px 18px 8px 12px;font-size:20px}.ico{width:40px;height:40px}
 }
 @media (max-width:560px){
-  .hname .nm{display:none}.hearts svg{width:21px;height:21px}.dots i{width:9px;height:9px}.dots{gap:3px}.hud{gap:4px}.hud .chip{padding:4px 9px}
+  .hname .nm{display:none}.hname{min-width:36px}.dots{flex-wrap:wrap;max-width:96px;justify-content:flex-end}
+  .teacher{bottom:auto;top:12px}
+  .hearts svg{width:21px;height:21px}.dots i{width:9px;height:9px}.dots{gap:3px}.hud{gap:4px}.hud .chip{padding:4px 9px}
 }
 @media (max-width:480px){
   #s-grid{gap:10px;padding:10px 12px}

@@ -115,9 +115,12 @@ var map = $('#map');
 var MV = { korea: '0 0 540 590', town: '0 0 540 440', hill: '0 0 540 440', ruler: '0 0 540 440' };
 var cellC = function (c, r) { var t = K.T; return [t.ox + c * t.cell + t.cell / 2, t.oy + r * t.cell + t.cell / 2]; };
 
-// 휴대폰처럼 좁고 긴 화면에서는 먼 섬이 필요 없는 단계의 지도를 육지에 맞춰 크게 그린다.
-var KCROP = '104 0 350 590';
-function useCrop(spec) { var b = $('#mapwrap').getBoundingClientRect(); return b.width / b.height < 0.8 && !spec.slots.some(function (s) { return s[0] === 'isl'; }); }
+// 폭이 모자란 화면에서는 먼 섬이 필요 없는 주문의 지도를 육지에, 등고선 지도를 언덕에 맞춰 크게 그린다.
+var CROP = { korea: '104 -8 350 606', hill: '104 0 404 440' };
+function useCrop(o) {
+  var b = $('#mapwrap').getBoundingClientRect(), r = b.width / b.height;
+  return o.mode === 'korea' ? r < 0.91 && !o.ok.ids.length : o.mode === 'hill' && r < 1.2;
+}
 function drawKorea(spec, nature, crop) {
   var h = '<defs><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="590"><stop offset="0" stop-color="#58c3f5"/><stop offset="1" stop-color="#2d8fdc"/></linearGradient><filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0a3a70" flood-opacity=".4"/></filter></defs>';
   h += '<rect x="-1200" y="-1200" width="2940" height="2990" fill="url(#seag)"/>';
@@ -152,12 +155,13 @@ function drawKorea(spec, nature, crop) {
   if (spec.labels !== 'none') {
     K.R.forEach(function (r) {
       if (spec.labels === 'big' && !r.big) return;
-      var q = K.proj(r.lab[0], r.lab[1]); if (nature && r.id === 'jeju') q = K.proj(127.2, 33.36);
-      h += '<text class="lab" x="' + q[0] + '" y="' + (q[1] + 4) + '" font-size="' + r.fs + '">' + r.short + '</text>';
+      var q = K.proj(r.lab[0], r.lab[1]); if (nature && r.id === 'jeju') q = K.proj(127.2, 33.36); if (nature && r.id === 'jeonnam') q = K.proj(127.15, 34.86);
+      if (r.id === 'sejong') q = [q[0], q[1] - 11]; if (r.id === 'daejeon') q = [q[0] + 2, q[1] + 15]; // 작은 두 도시는 이름을 위아래로 비켜 적는다
+      h += '<text class="lab" x="' + q[0] + '" y="' + (q[1] + 5) + '" font-size="' + (r.id === 'jeju' ? 16 : !r.big ? 12.5 : nature ? 15 : 17) + '">' + r.short + '</text>';
     });
   }
   // 나침반
-  h += '<g transform="translate(' + (crop ? '404' : '46') + ' 505)" pointer-events="none"><circle r="30" fill="#fff" fill-opacity=".85" stroke="#2a7fc0" stroke-width="2"/><path d="M0-24l6 24h-12z" fill="#e63946"/><path d="M0 24l6-24h-12z" fill="#7a8ca3"/><text y="-30" font-size="14" text-anchor="middle" fill="#e63946" font-weight="900">북</text><text x="40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">동</text><text x="-40" y="5" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">서</text><text y="44" font-size="12" text-anchor="middle" fill="#26364d" font-weight="900">남</text></g>';
+  h += '<g transform="translate(' + (crop ? '398' : '54') + ' 505)" pointer-events="none"><circle r="30" fill="#fff" fill-opacity=".85" stroke="#2a7fc0" stroke-width="2"/><path d="M0-24l6 24h-12z" fill="#e63946"/><path d="M0 24l6-24h-12z" fill="#7a8ca3"/><text y="-30" font-size="17" text-anchor="middle" class="lab" style="fill:#e63946">북</text><text x="41" y="5" font-size="15" class="lab">동</text><text x="-41" y="5" font-size="15" class="lab">서</text><text y="46" font-size="15" class="lab">남</text></g>';
   map.innerHTML = h;
 }
 
@@ -178,31 +182,31 @@ function drawTown(spec, scale) {
       }
       var g = GL[id], showName = spec.labels === 'show';
       h += '<g class="bld" tabindex="0" data-id="' + id + '" data-name="' + K.T.name[id] + '"><rect class="blk" x="' + x + '" y="' + y + '" width="66" height="66" rx="14" fill="#fffdf2" stroke="' + g[0] + '"/>';
-      h += '<g transform="translate(' + p[0] + ' ' + (p[1] + (showName ? -8 : 0)) + ') scale(' + (showName ? 1.15 : 1.55) + ')"><circle r="16" fill="' + g[0] + '" stroke="#fff" stroke-width="2"/>' + g[1] + '</g>';
-      if (showName) h += '<text x="' + p[0] + '" y="' + (p[1] + 28) + '" font-size="13" text-anchor="middle" fill="#26364d" font-weight="900">' + K.T.name[id] + '</text>';
+      h += '<g transform="translate(' + p[0] + ' ' + (p[1] + (showName ? -10 : 0)) + ') scale(' + (showName ? 1.15 : 1.55) + ')"><circle r="16" fill="' + g[0] + '" stroke="#fff" stroke-width="2"/>' + g[1] + '</g>';
+      if (showName) h += '<text x="' + p[0] + '" y="' + (p[1] + 28) + '" font-size="17" text-anchor="middle" fill="#26364d" font-weight="900">' + K.T.name[id] + '</text>';
       h += '</g>';
     });
   });
   h += '<g transform="translate(38 28)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" x="0" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
-  h += '<text x="270" y="32" font-size="19" text-anchor="middle" fill="#2f6b3a" font-weight="900">우리 동네 지도</text>';
+  h += '<text x="270" y="21" font-size="20" text-anchor="middle" fill="#2f6b3a" font-weight="900">우리 동네 지도</text>';
   var sb = t.cell, y0 = t.oy + t.rows * t.cell + 28;
-  h += '<g id="scalebar"><path d="M18 ' + y0 + 'h' + sb + 'M18 ' + (y0 - 6) + 'v12M' + (18 + sb) + ' ' + (y0 - 6) + 'v12" stroke="#26364d" stroke-width="3"/><rect x="18" y="' + (y0 - 3) + '" width="' + sb + '" height="6" fill="#fff"/><text x="' + (28 + sb) + '" y="' + (y0 + 5) + '" font-size="15" font-weight="900" fill="#26364d" id="sbtxt">한 칸 = ' + K.fm(scale || 100) + '</text></g>';
+  h += '<g id="scalebar"><path d="M18 ' + y0 + 'h' + sb + 'M18 ' + (y0 - 6) + 'v12M' + (18 + sb) + ' ' + (y0 - 6) + 'v12" stroke="#26364d" stroke-width="3"/><rect x="18" y="' + (y0 - 3) + '" width="' + sb + '" height="6" fill="#fff"/><text x="' + (28 + sb) + '" y="' + (y0 + 5) + '" font-size="18" font-weight="900" fill="#26364d" id="sbtxt">한 칸 = ' + K.fm(scale || 100) + '</text></g>';
   map.innerHTML = h;
 }
 
-function drawHill() {
+function drawHill(crop) {
   var L = K.HL, h = '<defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440"><stop offset="0" stop-color="#d6f0b2"/><stop offset="1" stop-color="#b5df8e"/></linearGradient></defs><rect x="-1200" y="-1200" width="2940" height="2840" fill="url(#hg)"/>';
   var cols = ['#c7e79b', '#a9d77f', '#c8bf7a', '#b49a5f'];
   function ring(level) { var s = []; for (var d = 0; d < 360; d += 6) { var th = d * Math.PI / 180, r = K.hillR(level, th); s.push((L.cx + r * Math.cos(th)).toFixed(1) + ' ' + (L.cy + r * Math.sin(th)).toFixed(1)); } return 'M' + s.join('L') + 'Z'; }
   L.levels.forEach(function (lv, i) { h += '<path d="' + ring(lv) + '" fill="' + cols[i] + '" stroke="#7a5a2f" stroke-width="1.8" stroke-linejoin="round"/>'; });
-  L.levels.forEach(function (lv) { var th = 62 * Math.PI / 180, r = K.hillR(lv, th), x = L.cx + r * Math.cos(th), y = L.cy + r * Math.sin(th); h += '<rect x="' + (x - 17) + '" y="' + (y - 8) + '" width="34" height="16" rx="8" fill="#fff" opacity=".92"/><text x="' + x + '" y="' + (y + 4.5) + '" font-size="11" font-weight="900" text-anchor="middle" fill="#6a4a1f">' + lv + 'm</text>'; });
-  h += '<path d="M' + L.cx + ' ' + (L.cy - 4) + 'v-16l11 5-11 5" fill="#e63946" stroke="#a31224" stroke-width="1.5"/><path d="M' + L.cx + ' ' + (L.cy + 4) + 'V' + (L.cy - 20) + '" stroke="#555" stroke-width="2"/><text x="' + (L.cx) + '" y="' + (L.cy + 18) + '" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" stroke="#6a4a1f" stroke-width="3" paint-order="stroke">산꼭대기</text>';
+  L.levels.forEach(function (lv) { var th = 62 * Math.PI / 180, r = K.hillR(lv, th), x = L.cx + r * Math.cos(th), y = L.cy + r * Math.sin(th); h += '<rect x="' + (x - 22) + '" y="' + (y - 10) + '" width="44" height="20" rx="10" fill="#fff" opacity=".92"/><text x="' + x + '" y="' + (y + 5) + '" font-size="15" font-weight="900" text-anchor="middle" fill="#6a4a1f">' + lv + 'm</text>'; });
+  h += '<path d="M' + L.cx + ' ' + (L.cy - 4) + 'v-16l11 5-11 5" fill="#e63946" stroke="#a31224" stroke-width="1.5"/><path d="M' + L.cx + ' ' + (L.cy + 4) + 'V' + (L.cy - 20) + '" stroke="#555" stroke-width="2"/><text x="' + (L.cx) + '" y="' + (L.cy + 20) + '" font-size="14" font-weight="900" text-anchor="middle" fill="#fff" stroke="#6a4a1f" stroke-width="3" paint-order="stroke">산꼭대기</text>';
   K.HH.forEach(function (hh) {
-    h += '<g class="hh" tabindex="0" data-id="' + hh.id + '" data-name="' + hh.letter + ' 집"><circle class="hit" cx="' + hh.x + '" cy="' + hh.y + '" r="22" fill="transparent"/><g transform="translate(' + hh.x + ' ' + hh.y + ')" pointer-events="none"><circle class="hbadge" r="14" fill="#fff" stroke="#e8575a" stroke-width="3"/><path d="M-8 0L0-8l8 8z" fill="#ff7a7a"/><rect x="-5.5" y="0" width="11" height="7" fill="#ffd9a0"/><text y="-12" x="0" font-size="1" fill="none">.</text></g><g transform="translate(' + (hh.x + 13) + ' ' + (hh.y - 13) + ')" pointer-events="none"><circle r="9" fill="#26364d"/><text y="4.5" font-size="12" text-anchor="middle" fill="#fff" font-weight="900">' + hh.letter + '</text></g></g>';
+    h += '<g class="hh" tabindex="0" data-id="' + hh.id + '" data-name="' + hh.letter + ' 집"><circle class="hit" cx="' + hh.x + '" cy="' + hh.y + '" r="22" fill="transparent"/><g transform="translate(' + hh.x + ' ' + hh.y + ')" pointer-events="none"><circle class="hbadge" r="14" fill="#fff" stroke="#e8575a" stroke-width="3"/><path d="M-8 0L0-8l8 8z" fill="#ff7a7a"/><rect x="-5.5" y="0" width="11" height="7" fill="#ffd9a0"/><text y="-12" x="0" font-size="1" fill="none">.</text></g><g transform="translate(' + (hh.x + 13) + ' ' + (hh.y - 13) + ')" pointer-events="none"><circle r="10.5" fill="#26364d"/><text y="5" font-size="15" text-anchor="middle" fill="#fff" font-weight="900">' + hh.letter + '</text></g></g>';
   });
-  h += '<g transform="translate(38 36)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
-  h += '<text x="275" y="32" font-size="19" text-anchor="middle" fill="#4a6b2a" font-weight="900">마을 뒷산 등고선 지도</text>';
-  h += '<text x="40" y="410" font-size="14" fill="#26364d" font-weight="900">서쪽</text><text x="500" y="410" font-size="14" text-anchor="end" fill="#26364d" font-weight="900">동쪽</text>';
+  h += '<g transform="translate(' + (crop ? 146 : 38) + ' 38)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
+  h += '<text x="' + (crop ? 326 : 275) + '" y="32" font-size="20" text-anchor="middle" fill="#4a6b2a" font-weight="900">마을 뒷산 등고선 지도</text>';
+  h += '<text x="' + (crop ? 126 : 40) + '" y="418" font-size="17" fill="#26364d" font-weight="900">서쪽</text><text x="500" y="418" font-size="17" text-anchor="end" fill="#26364d" font-weight="900">동쪽</text>';
   map.innerHTML = h;
 }
 
@@ -215,9 +219,9 @@ function drawRuler(o) {
   h += '<g transform="translate(' + x0 + ' 190)"><path d="M0 70c-10-18-14-26-14-34a14 14 0 0 1 28 0c0 8-4 16-14 34z" fill="#2a9df4" stroke="#fff" stroke-width="3"/><circle cy="36" r="5" fill="#fff"/></g>';
   h += '<g transform="translate(' + x1 + ' 190)"><path d="M0 70c-10-18-14-26-14-34a14 14 0 0 1 28 0c0 8-4 16-14 34z" fill="#ee4b2b" stroke="#fff" stroke-width="3"/><circle cy="36" r="5" fill="#fff"/></g>';
   h += '<rect x="30" y="300" width="480" height="64" rx="8" fill="#ffe27a" stroke="#c9a200" stroke-width="3"/>';
-  for (var i = 0; i <= 8; i++) { var x = 60 + i * per; h += '<path d="M' + x + ' 300v26" stroke="#6a5000" stroke-width="2.5"/><text x="' + x + '" y="352" font-size="15" font-weight="900" text-anchor="middle" fill="#6a5000">' + i + '</text>'; if (i < 8) for (var m = 1; m < 5; m++) h += '<path d="M' + (x + m * 10) + ' 300v10" stroke="#6a5000" stroke-width="1.4"/>'; }
+  for (var i = 0; i <= 8; i++) { var x = 60 + i * per; h += '<path d="M' + x + ' 300v26" stroke="#6a5000" stroke-width="2.5"/><text x="' + x + '" y="352" font-size="19" font-weight="900" text-anchor="middle" fill="#6a5000">' + i + '</text>'; if (i < 8) for (var m = 1; m < 5; m++) h += '<path d="M' + (x + m * 10) + ' 300v10" stroke="#6a5000" stroke-width="1.4"/>'; }
   h += '<text x="498" y="352" font-size="14" font-weight="900" text-anchor="end" fill="#6a5000">cm</text>';
-  h += '<text x="' + ((x0 + x1) / 2) + ' " y="288" font-size="18" font-weight="900" text-anchor="middle" fill="#e63946">' + o.cm + 'cm</text>';
+  h += '<text x="' + ((x0 + x1) / 2) + ' " y="250" font-size="22" font-weight="900" text-anchor="middle" fill="#e63946">' + o.cm + 'cm</text>';
   map.innerHTML = h;
 }
 
@@ -227,13 +231,14 @@ function placeVeh(x, y, flip) {
   if (!veh || !veh.parentNode) { veh = NS('g', { 'class': 'veh' }); map.appendChild(veh); }
   var s = G && G.cur && G.cur.mode === 'korea' ? 1.05 : 1.25;
   veh.innerHTML = '<g transform="scale(' + (flip ? -s : s) + ' ' + s + ')">' + VG[S.veh] + '</g>';
-  veh.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
+  var md = G && G.cur && G.cur.mode; // 도착한 곳의 이름을 가리지 않게 조금 비켜 세운다
+  veh.setAttribute('transform', 'translate(' + (md === 'hill' ? Math.max(x - 26, map.viewBox.baseVal.x + 21) : x) + ' ' + (md === 'town' ? y - 8 : md === 'korea' ? y - 16 : y) + ')');
   veh._p = [x, y];
 }
 function startPos(mode, o) {
   if (mode === 'korea') return pos.korea || K.proj(126.05, 37.0); // 서해에서 출발: 대전·세종을 가리지 않게
   if (mode === 'town') { var f = o && o.from ? K.cellOf(o.from) : (pos.town ? null : K.cellOf('post')); if (f) return cellC(f[0], f[1]); return pos.town; }
-  if (mode === 'hill') return pos.hill || [48, 345];
+  if (mode === 'hill') return pos.hill || [74, 345];
   return [60, 238];
 }
 function moveVeh(to, dur, cb) {
@@ -347,12 +352,12 @@ function startStage(tr, idx) {
 
 function renderMap(o) {
   var spec = G.spec;
-  var crop = o.mode === 'korea' && useCrop(spec);
-  map.setAttribute('viewBox', crop ? KCROP : MV[o.mode]);
+  var crop = useCrop(o);
+  map.setAttribute('viewBox', crop ? CROP[o.mode] : MV[o.mode]);
   veh = null;
   if (o.mode === 'korea') drawKorea(spec, spec.nature, crop);
   else if (o.mode === 'town') drawTown(spec, o.scale || (spec.slots.some(function (s) { return s[0] === 'steps' && s[1] && s[1].m; }) ? 100 : 100));
-  else if (o.mode === 'hill') drawHill();
+  else if (o.mode === 'hill') drawHill(crop);
   else drawRuler(o);
   var legend = $('#p-legend');
   if (o.mode === 'town' && spec.labels === 'hide') {
@@ -360,11 +365,12 @@ function renderMap(o) {
     legend.innerHTML = lh; legend.classList.add('on');
   } else legend.classList.remove('on');
   var sp = startPos(o.mode, o);
+  if (crop) sp = o.mode === 'hill' && !pos.hill ? [176, 372] : [Math.max(126, Math.min(436, sp[0])), sp[1]];
   if (o.mode === 'town') {
     pos.town = sp;
     var mk = '';
-    if (o.from) { var fc = K.cellOf(o.from), p1 = cellC(fc[0], fc[1]); mk += '<circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="40" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p1[0] + '" y="' + (p1[1] - 42) + '" font-size="13" text-anchor="middle" fill="#e63946" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">출발</text>'; }
-    if (o.to) { var tc = K.cellOf(o.to), p2 = cellC(tc[0], tc[1]); mk += '<circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="40" fill="none" stroke="#2a7fc0" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p2[0] + '" y="' + (p2[1] - 42) + '" font-size="13" text-anchor="middle" fill="#2a7fc0" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">도착</text>'; }
+    if (o.from) { var fc = K.cellOf(o.from), p1 = cellC(fc[0], fc[1]); mk += '<circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="40" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p1[0] + '" y="' + (p1[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#e63946" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">출발</text>'; }
+    if (o.to) { var tc = K.cellOf(o.to), p2 = cellC(tc[0], tc[1]); mk += '<circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="40" fill="none" stroke="#2a7fc0" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p2[0] + '" y="' + (p2[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#2a7fc0" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">도착</text>'; }
     map.insertAdjacentHTML('beforeend', mk);
   }
   placeVeh(sp[0], sp[1], false);
