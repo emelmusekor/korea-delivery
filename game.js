@@ -124,7 +124,7 @@ function drawKorea(spec, nature, crop) {
   for (var i = 0; i < 9; i++) h += '<path class="wave" style="animation-delay:' + (-i * .7) + 's" d="M' + (20 + (i * 97) % 480) + ' ' + (30 + (i * 151) % 540) + 'q10-8 20 0t20 0t20 0" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
   h += '<g filter="url(#sh)"><path d="' + pathOf(K.NK) + '" fill="#cfd5db" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>';
   h += '<text x="300" y="30" font-size="15" fill="#7b8794" font-weight="900" text-anchor="middle">북한</text>';
-  var base = K.R.filter(function (r) { return r.kind === '도'; }), metro = K.R.filter(function (r) { return r.kind !== '도'; });
+  var base = K.R.filter(function (r) { return r.big; }), metro = K.R.filter(function (r) { return !r.big; });
   h += '<g filter="url(#sh)">';
   base.concat(metro).forEach(function (r) {
     h += '<g class="reg" tabindex="0" data-id="' + r.id + '" data-region="' + r.id + '" data-name="' + r.short + '"><path d="' + pathOf(r.poly) + '" fill="' + r.color + '"/></g>';
@@ -151,7 +151,7 @@ function drawKorea(spec, nature, crop) {
   // 이름표
   if (spec.labels !== 'none') {
     K.R.forEach(function (r) {
-      if (spec.labels === 'big' && r.kind !== '도') return;
+      if (spec.labels === 'big' && !r.big) return;
       var q = K.proj(r.lab[0], r.lab[1]); if (nature && r.id === 'jeju') q = K.proj(127.2, 33.36);
       h += '<text class="lab" x="' + q[0] + '" y="' + (q[1] + 4) + '" font-size="' + r.fs + '">' + r.short + '</text>';
     });
@@ -317,7 +317,8 @@ var STAMPS = K.R.map(function (r) { return r.id; });
 function goStamps(back) {
   show('stamps'); S_back = back || 'title';
   var n = 0, h = '';
-  K.R.forEach(function (r) { var c = S.stamps[r.id] || 0; if (c) n++; h += '<div class="stamp">' + stampSvg(r, c) + '<div class="sn">' + (c ? r.full : '???') + '</div><div class="sc">' + (c ? '배달 ' + c + '번' : '아직 못 갔어요') + '</div></div>'; });
+  K.R.forEach(function (r) { var c = (S.stamps[r.id] || 0) + (r.id === 'jeonnam' ? S.stamps.gwangju || 0 : 0); // 합치기 전에 모은 광주 도장도 함께 센다
+    if (c) n++; h += '<div class="stamp">' + stampSvg(r, c) + '<div class="sn">' + (c ? r.full : '???') + '</div><div class="sc">' + (c ? '배달 ' + c + '번' : '아직 못 갔어요') + '</div></div>'; });
   $('#m-title').textContent = '도장첩 ' + n + '/' + K.R.length;
   $('#m-grid').innerHTML = h;
 }
@@ -449,7 +450,7 @@ function nearCity(el, e) {
   var o = G.cur; if (!e || o.mode !== 'korea' || isOk(o, el)) return el;
   var best = el, bd = 16, w = $('#mapwrap').getBoundingClientRect();
   targetEls(o).forEach(function (t) {
-    var r = K.RID[t.dataset.id]; if (r && r.kind === '도') return;
+    var r = K.RID[t.dataset.id]; if (r && r.big) return;
     var c = elCenter(t, o), p = svgToPx(c[0], c[1]), d = Math.hypot(e.clientX - w.left - p[0], e.clientY - w.top - p[1]);
     if (d < bd) { bd = d; best = t; }
   });
@@ -514,7 +515,7 @@ function result(ok, el, how) {
     function after() {
       if (G !== gNow) return;
       if (stampRegion) {
-        var had = S.stamps[stampRegion] || 0; S.stamps[stampRegion] = had + 1; save();
+        var had = S.stamps[stampRegion] || 0; S.stamps[stampRegion] = had + 1; save(); if (stampRegion === 'jeonnam') had += S.stamps.gwangju || 0;
         if (!had) { G.newStamps.push(stampRegion); SFX.stamp(); toast('새 도장! ' + K.RID[stampRegion].full, 1400); }
       }
       setHud();
