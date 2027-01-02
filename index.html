@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://emelmusekor.github.io/korea-delivery/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a9df4'/%3E%3Cpath d='M6 11l10-5 10 5v11l-10 5-10-5z' fill='%23e8a35a'/%3E%3Cpath d='M6 11l10 5 10-5M16 16v11' fill='none' stroke='%238a5320' stroke-width='2'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#2a9df4">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div id="app">
@@ -73,6 +73,7 @@
         <div class="timer"><i id="p-tbar"></i><span id="p-combo"></span></div>
         <div id="p-choices"></div>
         <button class="hintbtn" id="p-hint"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffe066" stroke="#b58900" stroke-width="1.5"/><rect x="9" y="19" width="6" height="3" rx="1.5" fill="#b58900"/></svg><span>힌트</span><b id="p-hints">0</b></button>
+        <div id="p-miss"><p id="p-why"></p><button id="p-go"><i></i><span>다음 주문</span></button></div>
         <div id="p-legend"></div>
       </div>
       <div id="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 590" preserveAspectRatio="xMidYMid meet"></svg><div id="fx"></div><div id="toast"></div></div>
@@ -96,6 +97,7 @@
   <pre id="log" style="display:none"></pre>
 </div>
 <script src="data.js?v=4"></script>
-<script src="game.js?v=7"></script>
+<script src="explain.js?v=1"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>

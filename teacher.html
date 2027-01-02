@@ -5,75 +5,100 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>선생님 안내 - 전국 한 바퀴 택배왕</title>
 <style>
-body{margin:0;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#eef6ff;color:#26364d;line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
-main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
-h1{font-size:26px;margin:6px 0 2px}h2{font-size:19px;margin:22px 0 6px;border-left:6px solid #2a9df4;padding-left:10px}
-.box{background:#fff;border-radius:14px;padding:10px 16px;box-shadow:0 2px 0 rgba(0,40,90,.15)}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid #cfe0f2;padding:5px 8px;text-align:left;vertical-align:top}th{background:#e3f0ff}
-a.btn,button{display:inline-block;background:#2a9df4;color:#fff;border:0;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-button.red{background:#e0524a}
-small{color:#5b6b80;font-size:14px}
-code{font:600 1em Consolas,monospace;background:#e3f0ff;border-radius:5px;padding:1px 5px;white-space:nowrap}
+*{box-sizing:border-box}
+body{margin:0;word-break:keep-all;overflow-wrap:break-word;font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#dff0fa;color:#20304d;font-size:17px;line-height:1.65}
+main{max-width:1080px;margin:0 auto;padding:10px 20px 48px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#14598f;font-weight:700}
+h1{margin:0 0 12px;font-size:30px;line-height:1.3}
+h2{margin:34px 0 8px;font-size:22px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d65a08;outline-offset:2px}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) 300px;background:#fff;border:4px solid #20304d;border-radius:22px}
+.list{padding:6px 12px 12px}
+.list h3{margin:10px 8px 4px;font-size:19px;line-height:1.35}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 4px}
+.lv button{display:flex;align-items:center;gap:9px;min-height:58px;padding:5px 8px;border:0;border-radius:10px;background:none;text-align:left;font-size:17px;font-weight:700;line-height:1.25}
+.lv b{flex:0 0 20px;text-align:right;color:#56647e;font-variant-numeric:tabular-nums}
+.lv small{display:block;font-size:14px;font-weight:400;color:#47556f}
+.lv button:hover{background:#eaf4fb}
+.lv button[aria-pressed=true]{background:#ffd23f}
+.lv button[aria-pressed=true] *{color:#20304d}
+.send{border-left:4px solid #dff0fa;padding:14px 16px}
+.in{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+#ex{align-self:stretch;min-height:138px;margin:0;padding:10px 12px;background:#2b86c9;border-radius:14px;list-style:none;display:flex;flex-direction:column;justify-content:center;gap:7px}
+#ex li{background:#fff;border-radius:9px;padding:6px 9px;font-size:14.5px;font-weight:700;line-height:1.35}
+#qr{width:164px;height:164px;image-rendering:pixelated}
+.in p{margin:0;font-weight:700;line-height:1.4}
+.in input{width:100%;min-height:44px;padding:0 10px;border:2px solid #b3cbdc;border-radius:10px;font-size:14px;background:#f5fafd}
+.go{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:0;border-radius:12px;background:#16823a;color:#fff;font-weight:700;text-decoration:none}
+.go.sub{background:#dcefe2;color:#0f5f2a}
+.doc{max-width:46em}
+.doc ul{margin:0;padding-left:1.2em}
+.doc li{margin:5px 0}
+code{background:#fff;padding:2px 6px;border-radius:5px;white-space:nowrap}
+#reset{min-height:46px;padding:0 18px;border:2px solid #b3202c;border-radius:12px;background:#fff;color:#b3202c;font-weight:700}
+@media(max-width:860px){.pick{grid-template-columns:1fr}.send{order:-1;border:0;border-bottom:4px solid #dff0fa}.in{position:static;display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px 14px;text-align:left}#ex{min-height:0}#qr{width:140px;height:140px;place-self:center}.in p,.in input{grid-column:1/-1}}
+@media(max-width:560px){main{padding:6px 12px 36px}h1{font-size:25px}.list{padding:4px 8px 12px}.lv{grid-template-columns:1fr 1fr}.lv button{font-size:16px;padding:5px}.in{grid-template-columns:minmax(0,1fr) 120px}#qr{width:120px;height:120px}}
 </style>
 </head>
 <body>
 <main>
-<a class="btn" href="index.html">게임으로</a>
-<h1>선생님 안내</h1>
-<small>한 차시에 15~25분씩 합니다. 로그인은 없고 기록은 각 기기에만 저장됩니다.</small>
+<a class="back" href="index.html">&larr; 게임으로</a>
+<h1>오늘 할 내용만 골라 보내세요</h1>
+<section class="pick">
+<div class="list" id="list"></div>
+<div class="send"><div class="in"><ul id="ex" aria-label="이 단계에 나오는 주문"></ul><canvas id="qr" width="10" height="10" role="img" aria-label="QR 코드"></canvas><p id="what"></p><button class="go" id="copy">주소 복사</button><a class="go sub" id="try" href="index.html">먼저 해 보기</a><input id="url" readonly aria-label="보낼 주소"></div></div>
+</section>
 
-<h2>쓰는 법</h2>
-<div class="box">
-<ol>
-<li>학생이 시작 화면에서 <b>4학년 지도 읽기</b> 또는 <b>5학년 우리나라 국토</b>를 고릅니다.</li>
-<li>주문서를 읽고 제한 시간 안에 지도에서 알맞은 곳을 눌러 배달합니다. 틀리거나 시간이 지나면 하트를 잃고, 정답 위치가 바로 반짝입니다.</li>
-<li>틀린 주문은 한 번 더 나옵니다. 하트가 모두 없어지면 그 단계를 다시 도전합니다.</li>
-<li>코인으로 탈것을 사면 시간·힌트·하트가 늘어나고, 5학년 단계에서는 지역 도장을 모읍니다.</li>
-</ol>
-<small>선택형 주문은 1~4 숫자키로도 답할 수 있습니다. 소리는 오른쪽 위 스피커 단추로 끄고 켭니다.</small>
-</div>
-
-<h2>학년·차시 추천</h2>
-<div class="box">
-<table>
-<tr><th>시간</th><th>4학년 지도 읽기</th><th>5학년 우리나라 국토</th></tr>
-<tr><td>1차시</td><td>1~5단계 (방위·칸 세기·범례 기호)</td><td>1~5단계 (시·도 이름·바다·도청 소재지)</td></tr>
-<tr><td>2차시</td><td>6~9단계 (축척·등고선 읽기)</td><td>6~9단계 (이웃·특산물·섬·산과 강)</td></tr>
-<tr><td>3차시</td><td>10~12단계 (종합·시험)</td><td>10~12단계 (산업·전국 일주·시험)</td></tr>
-</table>
-<small>앞 단계를 통과하면 다음 단계가 열리고, 같은 기기에서는 하던 곳부터 이어집니다. 주소 뒤에 <code>?track=a&amp;stage=9</code>를 붙이면 4학년 9단계에서, <code>?track=b&amp;stage=4</code>를 붙이면 5학년 4단계에서 바로 시작합니다. <code>?unlock</code>을 붙이면 모든 단계가 열립니다.</small>
-</div>
-
-<h2>다루는 내용</h2>
-<div class="box">
-<table>
-<tr><th>4학년 지도 읽기</th><td>4방위·8방위, 지도에서 칸 수와 방향으로 위치 찾기, 범례와 지도 기호, 막대 축척(한 칸 = 실제 거리), 비율 축척(1:10,000 등)과 cm→m 변환, 등고선(높이 읽기·가장 높은 곳과 낮은 곳·간격과 경사)</td></tr>
-<tr><th>5학년 우리나라 국토</th><td>시·도 16곳의 이름과 위치(2026년 7월에 생긴 전남광주통합특별시 반영), 동·서·남해와 맞닿은 곳, 바다가 없는 도, 도청 소재지와 주요 도시, 이웃한 시·도와 방위, 지역 특산물, 섬(제주도·울릉도·독도 등), 산맥·강·평야, 지역의 산업과 대표 장소</td></tr>
-</table>
-<small>시·도 지도는 위치 관계를 살려 단순하게 그린 그림입니다(실제 경계·크기와는 다릅니다). 동네 지도의 건물 기호는 게임 안 범례를 따르는 연습용이며, 실제 지형도 기호와 다를 수 있습니다.</small>
-</div>
-
-<h2>수업 팁</h2>
-<div class="box">
+<div class="doc">
+<h2>수업에서</h2>
 <ul>
-<li>이름표가 없는 단계(5-11, 5-12, 4-4, 4-5, 4-12)는 짝과 서로 위치를 말해 주며 하면 좋습니다.</li>
-<li>결과 화면의 “다시 볼까요?”에 놓친 주문의 정답이 나옵니다. 정답률은 점수로 보여 주지 않습니다.</li>
-<li>힌트는 단계마다 정해진 횟수만 쓸 수 있고, 탈것에 따라 늘어납니다.</li>
+<li>받은 주소를 열면 그 단계가 바로 시작되고, 마치면 다음 단계로 이어집니다. 주문은 한 단계에 6~12개이고 할 때마다 바뀝니다.</li>
+<li>틀리거나 시간이 다 되면 정답인 이유가 지도에 그림으로 나옵니다. 방위 문제는 출발한 건물에 나침반이 놓이고, 거리 문제는 길을 한 칸 지날 때마다 실제 거리가 쌓이고, 등고선 지도는 산으로 일어섭니다.</li>
+<li>그림은 10초 뒤에 다음 주문으로 넘어갑니다. 지도를 한 번 누르면 기다리므로, 반 전체가 한 화면을 보며 이야기할 때 쓰세요.</li>
+<li>틀린 주문은 그 단계의 끝에 한 번 더 나옵니다. 보기를 고르는 주문은 숫자 키 1~4로도 답할 수 있습니다.</li>
 </ul>
-</div>
-
-<h2>기기 기록</h2>
-<div class="box">
-<p>공용 기기에서 학생이 바뀔 때 기록을 지울 수 있습니다.</p>
-<button class="red" id="reset">이 기기의 기록 모두 지우기</button> <span id="msg"></span>
+<h2>다루는 내용</h2>
+<ul>
+<li>4학년: 방위, 범례와 기호, 한 칸의 실제 거리와 1:10,000 같은 축척, 등고선으로 읽는 높이와 경사</li>
+<li>5학년: 시·도 16곳의 이름과 위치, 세 바다를 낀 곳, 도청이 있는 도시, 이웃한 시·도, 특산물, 섬, 산맥과 강과 평야, 지역의 산업</li>
+<li>시·도는 2026년 7월에 생긴 전남광주통합특별시를 넣어 16곳입니다. 지도는 위치 관계를 살려 단순하게 그린 그림이어서 실제 경계나 넓이와 다릅니다.</li>
+<li>동네 지도의 기호는 게임의 범례를 따릅니다. 실제 지형도의 기호와 다를 수 있습니다.</li>
+</ul>
+<h2>별과 하트</h2>
+<ul>
+<li>한 번도 안 틀리면 별 3개, 한 번 틀리면 2개, 그보다 많이 틀리면 1개입니다. 하트를 다 쓰면 그 단계를 다시 합니다.</li>
+<li>힌트를 누르면 정답 대신 나침반, 한 칸의 거리, 일어선 산처럼 생각할 거리가 나옵니다. 전국 지도에서는 세 곳으로 좁혀 줍니다.</li>
+<li>모은 코인으로 탈것을 바꾸면 시간이 길어지고, 뒤의 탈것은 힌트와 하트도 늘어납니다.</li>
+</ul>
+<h2>기록</h2>
+<ul>
+<li>별, 코인, 지역 도장은 그 기기의 브라우저에만 저장됩니다. 학생 정보는 받지 않습니다.</li>
+<li>앞 단계를 마치면 다음 단계가 열립니다. 모든 단계를 열어 두려면 게임 주소 뒤에 <code>?unlock</code>을 붙입니다.</li>
+</ul>
+<p><button id="reset">이 기기의 기록 모두 지우기</button> <span id="msg" role="status"></span></p>
 </div>
 </main>
+<script src="data.js?v=4"></script>
+<script src="qr.js?v=1"></script>
 <script>
-document.getElementById('reset').onclick=function(){
-  if(!confirm('이 기기에 저장된 코인·별·도장 기록을 모두 지울까요?'))return;
-  try{localStorage.removeItem('korea-delivery:save');}catch(e){}
-  document.getElementById('msg').textContent='지웠습니다.';
-};
+const ABOUT={a:['네 방위','여덟 방위','방향과 칸 수','범례와 기호 10가지','범례와 기호 모두','한 칸의 실제 거리','두 곳 사이의 거리','1:10,000 같은 축척','등고선과 높이','등고선과 경사','섞어서 복습','4학년 내용 시험'],
+b:['넓은 시·도 9곳','도시 7곳','이름표 줄이고 찾기','동해, 서해, 남해','도청이 있는 도시','이웃한 시·도와 방위','지역의 특산물','우리나라의 섬','산맥, 강, 평야','산업과 이름난 곳','이름표 없이 복습','5학년 내용 시험']};
+const TR={a:'4학년 지도 읽기',b:'5학년 우리나라 국토'};
+const $=s=>document.querySelector(s),base=new URL('./',location.href.split(/[?#]/)[0]).href;let tr='a',n=1;
+$('#list').innerHTML=Object.keys(TR).map(t=>`<h3>${TR[t]}</h3><div class="lv">${KD.STAGES[t].map((s,i)=>`<button data-t="${t}" data-n="${i+1}"><b>${i+1}</b><span>${ABOUT[t][i]}<small>${s.name}</small></span></button>`).join('')}</div>`).join('');
+function pick(){
+  document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tr&&+b.dataset.n===n));
+  const s=KD.STAGES[tr][n-1],q=`?track=${tr}&stage=${n}`,u=base+q,all=KD.makeOrders(s,KD.mulberry(7)),mid=all.find(o=>o.src!==all[0].src)||all[1];
+  $('#ex').innerHTML=[all[0],mid].map(o=>`<li>${o.text}</li>`).join('');
+  $('#what').textContent=`${TR[tr]} ${n}단계`;$('#url').value=u;$('#try').href='index.html'+q;QR.draw($('#qr'),u,6);
+}
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b){tr=b.dataset.t;n=+b.dataset.n;pick()}};
+$('#copy').onclick=async()=>{const i=$('#url');let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch(e){i.focus();i.select();try{ok=document.execCommand('copy')}catch(x){}}
+  $('#copy').textContent=ok?'복사했습니다':'주소를 길게 눌러 복사하세요';setTimeout(()=>$('#copy').textContent='주소 복사',1800)};
+$('#reset').onclick=()=>{if(!confirm('이 기기에 저장된 코인, 별, 도장 기록을 모두 지울까요?'))return;try{localStorage.removeItem('korea-delivery:save')}catch(e){}$('#msg').textContent='지웠습니다.'};
+pick();
 </script>
 </body>
 </html>

@@ -1,13 +1,14 @@
 /* 전국 한 바퀴 택배왕 */
 (function () {
 'use strict';
-var K = window.KD;
+var K = window.KD, X = window.KDX;
 var $ = function (s) { return document.querySelector(s); };
 var QS = new URLSearchParams(location.search);
 var AUTO = QS.has('auto'), AUTOMODE = QS.get('auto') || '';
 var SPD = AUTO ? 0.25 : 1;
 var raf = AUTO ? function (f) { setTimeout(function () { f(performance.now()); }, 16); } : function (f) { requestAnimationFrame(f); };
 var KEY = 'korea-delivery:save';
+X.fast = AUTO;
 
 window.onerror = function (m, s, l) { document.title = 'ERR ' + m + ' @' + l; var lg = $('#log'); if (lg) lg.textContent += 'ERR ' + m + ' @' + l + '\n'; };
 
@@ -122,8 +123,8 @@ function useCrop(o) {
   return o.mode === 'korea' ? r < 0.91 && !o.ok.ids.length : o.mode === 'hill' && r < 1.2;
 }
 function drawKorea(spec, nature, crop) {
-  var h = '<defs><linearGradient id="seag" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="590"><stop offset="0" stop-color="#58c3f5"/><stop offset="1" stop-color="#2d8fdc"/></linearGradient><filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0a3a70" flood-opacity=".4"/></filter></defs>';
-  h += '<rect x="-1200" y="-1200" width="2940" height="2990" fill="url(#seag)"/>';
+  var h = '<defs><filter id="sh" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#0a3a70" flood-opacity=".4"/></filter></defs>';
+  h += '<rect x="-1200" y="-1200" width="2940" height="2990" fill="#4db2ee"/>';
   for (var i = 0; i < 9; i++) h += '<path class="wave" style="animation-delay:' + (-i * .7) + 's" d="M' + (20 + (i * 97) % 480) + ' ' + (30 + (i * 151) % 540) + 'q10-8 20 0t20 0t20 0" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>';
   h += '<g filter="url(#sh)"><path d="' + pathOf(K.NK) + '" fill="#cfd5db" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></g>';
   h += '<text x="300" y="30" font-size="15" fill="#7b8794" font-weight="900" text-anchor="middle">북한</text>';
@@ -157,7 +158,7 @@ function drawKorea(spec, nature, crop) {
       if (spec.labels === 'big' && !r.big) return;
       var q = K.proj(r.lab[0], r.lab[1]); if (nature && r.id === 'jeju') q = K.proj(127.2, 33.36); if (nature && r.id === 'jeonnam') q = K.proj(127.15, 34.86);
       if (r.id === 'sejong') q = [q[0], q[1] - 11]; if (r.id === 'daejeon') q = [q[0] + 2, q[1] + 15]; // 작은 두 도시는 이름을 위아래로 비켜 적는다
-      h += '<text class="lab" x="' + q[0] + '" y="' + (q[1] + 5) + '" font-size="' + (r.id === 'jeju' ? 16 : !r.big ? 12.5 : nature ? 15 : 17) + '">' + r.short + '</text>';
+      h += '<text class="lab" data-lab="' + r.id + '" x="' + q[0] + '" y="' + (q[1] + 5) + '" font-size="' + (r.id === 'jeju' ? 16 : !r.big ? 12.5 : nature ? 15 : 17) + '">' + r.short + '</text>';
     });
   }
   // 나침반
@@ -165,8 +166,9 @@ function drawKorea(spec, nature, crop) {
   map.innerHTML = h;
 }
 
+function trees(list) { return '<g pointer-events="none">' + list.map(function (t) { return '<g transform="translate(' + t[0] + ' ' + t[1] + ') scale(' + t[2] + ')"><path d="M-3 4h6v16h-6z" fill="#8a5a2b"/><circle cx="-10" cy="2" r="11" fill="#57a862"/><circle cx="10" cy="2" r="11" fill="#57a862"/><circle cy="-8" r="15" fill="#67b872"/></g>'; }).join('') + '</g>'; }
 function drawTown(spec, scale) {
-  var t = K.T, h = '<rect x="-1200" y="-1200" width="2940" height="2840" fill="#bfe8a0"/><rect x="-1200" y="-1200" width="2940" height="1250" fill="#a6d98a"/>';
+  var t = K.T, h = '<rect x="-1200" y="-1200" width="2940" height="2840" fill="#bfe8a0"/>' + trees([[52, -40, 1], [118, -96, 1.3], [214, -58, .9], [318, -120, 1.2], [404, -62, 1], [486, -104, 1.3], [46, 486, 1.2], [140, 548, 1], [250, 500, 1.3], [342, 566, .9], [420, 494, 1], [500, 540, 1.3], [180, -160, 1], [450, 606, 1.1], [80, 606, 1.2]]);
   h += '<rect x="' + (t.ox - 8) + '" y="' + (t.oy - 8) + '" width="' + (t.cols * t.cell + 16) + '" height="' + (t.rows * t.cell + 16) + '" rx="18" fill="#8d96a3"/>';
   for (var i = 1; i < t.cols; i++) h += '<path d="M' + (t.ox + i * t.cell) + ' ' + (t.oy + 4) + 'V' + (t.oy + t.rows * t.cell - 4) + '" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 7" opacity=".8"/>';
   for (var j = 1; j < t.rows; j++) h += '<path d="M' + (t.ox + 4) + ' ' + (t.oy + j * t.cell) + 'H' + (t.ox + t.cols * t.cell - 4) + '" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 7" opacity=".8"/>';
@@ -187,25 +189,24 @@ function drawTown(spec, scale) {
       h += '</g>';
     });
   });
-  h += '<g transform="translate(38 28)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" x="0" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
-  h += '<text x="270" y="21" font-size="20" text-anchor="middle" fill="#2f6b3a" font-weight="900">우리 동네 지도</text>';
-  var sb = t.cell, y0 = t.oy + t.rows * t.cell + 28;
+  h += '<g id="mcomp" transform="translate(38 28)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" x="0" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
+  var sb = t.cell, y0 = t.oy + t.rows * t.cell + 42;
   h += '<g id="scalebar"><path d="M18 ' + y0 + 'h' + sb + 'M18 ' + (y0 - 6) + 'v12M' + (18 + sb) + ' ' + (y0 - 6) + 'v12" stroke="#26364d" stroke-width="3"/><rect x="18" y="' + (y0 - 3) + '" width="' + sb + '" height="6" fill="#fff"/><text x="' + (28 + sb) + '" y="' + (y0 + 5) + '" font-size="18" font-weight="900" fill="#26364d" id="sbtxt">한 칸 = ' + K.fm(scale || 100) + '</text></g>';
   map.innerHTML = h;
 }
 
 function drawHill(crop) {
-  var L = K.HL, h = '<defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="440"><stop offset="0" stop-color="#d6f0b2"/><stop offset="1" stop-color="#b5df8e"/></linearGradient></defs><rect x="-1200" y="-1200" width="2940" height="2840" fill="url(#hg)"/>';
+  var L = K.HL, h = '<rect x="-1200" y="-1200" width="2940" height="2840" fill="#dcf0c0"/>' + trees([[150, -60, 1.2], [252, -110, 1], [346, -58, 1.3], [440, -120, 1.1], [500, -50, .9], [60, -96, 1], [150, 500, 1], [226, 560, 1.3], [300, 498, 1.1], [396, 552, 1], [470, 500, 1.3], [66, 540, 1.1], [330, 612, 1], [130, 620, 1.2]]);
   var cols = ['#c7e79b', '#a9d77f', '#c8bf7a', '#b49a5f'];
   function ring(level) { var s = []; for (var d = 0; d < 360; d += 6) { var th = d * Math.PI / 180, r = K.hillR(level, th); s.push((L.cx + r * Math.cos(th)).toFixed(1) + ' ' + (L.cy + r * Math.sin(th)).toFixed(1)); } return 'M' + s.join('L') + 'Z'; }
+  h += '<g id="flat">';
   L.levels.forEach(function (lv, i) { h += '<path d="' + ring(lv) + '" fill="' + cols[i] + '" stroke="#7a5a2f" stroke-width="1.8" stroke-linejoin="round"/>'; });
   L.levels.forEach(function (lv) { var th = 62 * Math.PI / 180, r = K.hillR(lv, th), x = L.cx + r * Math.cos(th), y = L.cy + r * Math.sin(th); h += '<rect x="' + (x - 22) + '" y="' + (y - 10) + '" width="44" height="20" rx="10" fill="#fff" opacity=".92"/><text x="' + x + '" y="' + (y + 5) + '" font-size="15" font-weight="900" text-anchor="middle" fill="#6a4a1f">' + lv + 'm</text>'; });
-  h += '<path d="M' + L.cx + ' ' + (L.cy - 4) + 'v-16l11 5-11 5" fill="#e63946" stroke="#a31224" stroke-width="1.5"/><path d="M' + L.cx + ' ' + (L.cy + 4) + 'V' + (L.cy - 20) + '" stroke="#555" stroke-width="2"/><text x="' + (L.cx) + '" y="' + (L.cy + 20) + '" font-size="14" font-weight="900" text-anchor="middle" fill="#fff" stroke="#6a4a1f" stroke-width="3" paint-order="stroke">산꼭대기</text>';
+  h += '<path d="M' + L.cx + ' ' + (L.cy - 4) + 'v-16l11 5-11 5" fill="#e63946" stroke="#a31224" stroke-width="1.5"/><path d="M' + L.cx + ' ' + (L.cy + 4) + 'V' + (L.cy - 20) + '" stroke="#555" stroke-width="2"/><text x="' + (L.cx) + '" y="' + (L.cy + 20) + '" font-size="14" font-weight="900" text-anchor="middle" fill="#fff" stroke="#6a4a1f" stroke-width="3" paint-order="stroke">산꼭대기</text></g>';
   K.HH.forEach(function (hh) {
     h += '<g class="hh" tabindex="0" data-id="' + hh.id + '" data-name="' + hh.letter + ' 집"><circle class="hit" cx="' + hh.x + '" cy="' + hh.y + '" r="22" fill="transparent"/><g transform="translate(' + hh.x + ' ' + hh.y + ')" pointer-events="none"><circle class="hbadge" r="14" fill="#fff" stroke="#e8575a" stroke-width="3"/><path d="M-8 0L0-8l8 8z" fill="#ff7a7a"/><rect x="-5.5" y="0" width="11" height="7" fill="#ffd9a0"/><text y="-12" x="0" font-size="1" fill="none">.</text></g><g transform="translate(' + (hh.x + 13) + ' ' + (hh.y - 13) + ')" pointer-events="none"><circle r="10.5" fill="#26364d"/><text y="5" font-size="15" text-anchor="middle" fill="#fff" font-weight="900">' + hh.letter + '</text></g></g>';
   });
   h += '<g transform="translate(' + (crop ? 146 : 38) + ' 38)" pointer-events="none"><circle r="20" fill="#fff" stroke="#2a7fc0" stroke-width="2"/><path d="M0-15l5 15h-10z" fill="#e63946"/><path d="M0 15l5-15h-10z" fill="#7a8ca3"/><text y="-23" font-size="12" text-anchor="middle" fill="#e63946" font-weight="900">북</text></g>';
-  h += '<text x="' + (crop ? 326 : 275) + '" y="32" font-size="20" text-anchor="middle" fill="#4a6b2a" font-weight="900">마을 뒷산 등고선 지도</text>';
   h += '<text x="' + (crop ? 126 : 40) + '" y="418" font-size="17" fill="#26364d" font-weight="900">서쪽</text><text x="500" y="418" font-size="17" text-anchor="end" fill="#26364d" font-weight="900">동쪽</text>';
   map.innerHTML = h;
 }
@@ -354,7 +355,7 @@ function startStage(tr, idx) {
 function renderMap(o) {
   var spec = G.spec;
   var crop = useCrop(o);
-  map.setAttribute('viewBox', crop ? CROP[o.mode] : MV[o.mode]);
+  X.clear(); map.setAttribute('viewBox', crop ? CROP[o.mode] : MV[o.mode]);
   veh = null;
   if (o.mode === 'korea') drawKorea(spec, spec.nature, crop);
   else if (o.mode === 'town') drawTown(spec, o.scale || (spec.slots.some(function (s) { return s[0] === 'steps' && s[1] && s[1].m; }) ? 100 : 100));
@@ -362,7 +363,7 @@ function renderMap(o) {
   else drawRuler(o);
   var legend = $('#p-legend');
   if (o.mode === 'town' && spec.labels === 'hide') {
-    var lh = ''; K.BUILDINGS.forEach(function (b) { lh += '<span class="lg">' + glyphSvg(b.id, 22) + K.T.name[b.id] + '</span>'; });
+    var lh = ''; K.BUILDINGS.forEach(function (b) { lh += '<span class="lg" data-id="' + b.id + '">' + glyphSvg(b.id, 22) + K.T.name[b.id] + '</span>'; });
     legend.innerHTML = lh; legend.classList.add('on');
   } else legend.classList.remove('on');
   var sp = startPos(o.mode, o);
@@ -370,8 +371,8 @@ function renderMap(o) {
   if (o.mode === 'town') {
     pos.town = sp;
     var mk = '';
-    if (o.from) { var fc = K.cellOf(o.from), p1 = cellC(fc[0], fc[1]); mk += '<circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="40" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p1[0] + '" y="' + (p1[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#e63946" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">출발</text>'; }
-    if (o.to) { var tc = K.cellOf(o.to), p2 = cellC(tc[0], tc[1]); mk += '<circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="40" fill="none" stroke="#2a7fc0" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p2[0] + '" y="' + (p2[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#2a7fc0" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">도착</text>'; }
+    if (o.from) { var fc = K.cellOf(o.from), p1 = cellC(fc[0], fc[1]); mk += '<g class="mk"><circle cx="' + p1[0] + '" cy="' + p1[1] + '" r="40" fill="none" stroke="#e63946" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p1[0] + '" y="' + (p1[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#e63946" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">출발</text></g>'; }
+    if (o.to) { var tc = K.cellOf(o.to), p2 = cellC(tc[0], tc[1]); mk += '<g class="mk"><circle cx="' + p2[0] + '" cy="' + p2[1] + '" r="40" fill="none" stroke="#2a7fc0" stroke-width="4" stroke-dasharray="7 5" pointer-events="none"/><text x="' + p2[0] + '" y="' + (p2[1] - 37) + '" font-size="15.5" text-anchor="middle" fill="#2a7fc0" font-weight="900" stroke="#fff" stroke-width="3" paint-order="stroke" pointer-events="none">도착</text></g>'; }
     map.insertAdjacentHTML('beforeend', mk);
   }
   placeVeh(sp[0], sp[1], false);
@@ -391,7 +392,7 @@ function nextOrder() {
   if (o.kind === 'choice') {
     o.choices.forEach(function (c, i) { var b = document.createElement('button'); b.className = 'choice'; b.textContent = (i + 1) + '. ' + c.t; b.dataset.i = i; ch.appendChild(b); });
   }
-  G.hintUsed = false; G.locked = false;
+  G.hintUsed = false; G.locked = false; $('#side').classList.remove('missed');
   G.timeMax = G.spec.time + VID[S.veh].time + (o.retry ? 4 : 0);
   G.t0 = Date.now(); G.paused = 0; G.warned = false;
   $('#p-tbar').style.width = '100%'; $('#p-tbar').className = ''; $('.timer').classList.remove('warn');
@@ -410,10 +411,11 @@ document.addEventListener('visibilitychange', function () { if (!G) return; if (
 
 function answerText(o) {
   if (o.kind === 'choice') return o.choices.filter(function (c) { return c.ok; })[0].t;
-  if (o.mode === 'korea') { var a = o.ok.regions.map(function (r) { return K.RID[r].short; }).concat(o.ok.ids.map(function (i) { return K.ISLID[i] ? K.ISLID[i].name : K.RID[i].short; })); return a.join(' · '); }
-  if (o.mode === 'town') return o.ok.ids.map(function (i) { return K.T.name[i]; }).join(' · ');
-  return o.ok.ids.map(function (i) { return K.HH.filter(function (h) { return h.id === i; })[0].letter + ' 집'; }).join(' · ');
+  if (o.mode === 'korea') { var a = o.ok.regions.map(function (r) { return K.RID[r].short; }).concat(o.ok.ids.map(function (i) { return K.ISLID[i] ? K.ISLID[i].name : K.RID[i].short; })); return a.join(', '); }
+  if (o.mode === 'town') return o.ok.ids.map(function (i) { return K.T.name[i]; }).join(', ');
+  return o.ok.ids.map(function (i) { return K.HH.filter(function (h) { return h.id === i; })[0].letter + ' 집'; }).join(', ');
 }
+function be(w) { return w + (K.jong(w) ? '이에요' : '예요'); }
 function targetEls(o) {
   var sel = [];
   if (o.mode === 'korea') { o.ok.regions.forEach(function (r) { sel.push('.reg[data-id="' + r + '"]'); }); o.ok.ids.forEach(function (i) { sel.push('[data-id="' + i + '"]'); }); }
@@ -425,7 +427,7 @@ function elCenter(e, o) {
   var id = e.dataset.id;
   if (o.mode === 'korea') { var isl = K.ISLID[id]; if (isl) return K.proj(isl.c[0], isl.c[1]); var r = K.RID[id]; return K.proj(r.lab[0], r.lab[1] + (r.fs <= 9 ? 0.02 : 0)); }
   if (o.mode === 'town') { var c = K.cellOf(id); return cellC(c[0], c[1]); }
-  var h = K.HH.filter(function (x) { return x.id === id; })[0]; return [h.x, h.y];
+  var h = K.HH.filter(function (x) { return x.id === id; })[0]; return [h.x, X.hillY(h)];
 }
 function isOk(o, el) {
   var id = el.dataset.id, rg = el.dataset.region;
@@ -468,8 +470,8 @@ function tapEl(el) {
   var o = G.cur;
   result(isOk(o, el), el, 'tap');
 }
-// 정답을 다 봤으면 지도를 눌러 바로 다음 주문으로
-$('#mapwrap').addEventListener('click', function (e) { if (G && G.skip && !G.pausedAt && Date.now() - G.missAt > 900) { e.stopPropagation(); G.skip(); } }, true);
+$('#p-go').addEventListener('click', function () { if (G && G.skip) { SFX.tap(); G.skip(); } });
+$('#mapwrap').addEventListener('pointerdown', function () { if (G && G.skip) G.hold(); }); // 그림을 짚어 보는 동안에는 기다린다
 $('#p-choices').addEventListener('click', function (e) {
   var b = e.target.closest('.choice'); if (!b || !G || G.locked) return;
   choose(+b.dataset.i);
@@ -488,12 +490,7 @@ function useHint() {
   if (!G || G.locked || G.hints <= 0 || G.hintUsed) return;
   G.hints--; G.hintUsed = true; $('#p-hints').textContent = G.hints; $('#p-hint').classList.toggle('off', G.hints <= 0);
   SFX.ok();
-  var o = G.cur;
-  if (o.kind === 'choice') {
-    var wrong = []; o.choices.forEach(function (c, i) { if (!c.ok) wrong.push(i); });
-    var n = o.choices.length > 3 ? 2 : 1;
-    wrong.slice(0, n).forEach(function (i) { $('#p-choices').children[i].classList.add('gone'); });
-  } else targetEls(o).forEach(function (e) { e.classList.add('good'); setTimeout(function () { if (!G.locked) e.classList.remove('good'); }, 1800); });
+  X.hint(map, G.cur);
 }
 $('#p-hint').addEventListener('click', useHint);
 
@@ -531,15 +528,15 @@ function result(ok, el, how) {
     if (G.streak >= 3) { SFX.combo(Math.min(G.streak, 8)); $('#p-combo').textContent = '연속 ' + G.streak + '!'; var vb = map.viewBox.baseVal; fx(vb.x + vb.width / 2, vb.height * (o.mode === 'korea' ? 0.06 : 0.1), '연속 ' + G.streak + '!', false, true); } else $('#p-combo').textContent = '';
     if (tgt) { pos[o.mode] = tgt; fx(tgt[0], tgt[1] - 16, '+' + gain, true); moveVeh(tgt, 800, after); }
     else { fx(veh ? veh._p[0] : 200, veh ? veh._p[1] - 18 : 200, '+' + gain, true); hop(after); }
-    if (o.retry) toast('다시 배달 성공! 멋져요', 1200);
+    if (o.retry) toast('아까 틀린 주문도 배달했어요!', 1400);
     setHud();
   } else {
-    SFX.bad(); G.missAt = Date.now();
+    SFX.bad();
     G.streak = 0; $('#p-combo').textContent = ''; G.hearts--; G.lost++; G.dots[o.dotIdx] = 'bad';
-    var named = (how === 'tap' && el) ? '여긴 「' + (el.dataset.name) + '」' + (K.jong(el.dataset.name) ? '이에요. ' : '예요. ') : (how === 'time' ? '시간이 다 됐어요. ' : '');
-    var ans = answerText(o);
-    var rest = o.why ? 4200 : 2600;
-    toast(named + '정답: ' + ans + (o.why ? '\n' + o.why : ''), rest);
+    var ans = answerText(o), rest = 10000;
+    var all = ans.split(', '), one = all.length > 2 ? ans + ' 가운데 한 곳이에요' : be(all.length === 2 ? all[0] + (K.jong(all[0]) ? '이나 ' : '나 ') + all[1] : /다$/.test(ans) && o.kind === 'choice' ? '「' + ans + '」' : ans);
+    $('#p-why').textContent = (how === 'tap' ? '누른 곳은 ' + be(el.dataset.name) + '.\n' : how === 'time' ? '시간이 다 됐어요.\n' : '') + '정답은 ' + one + '.' + (o.why ? '\n' + o.why : '');
+    $('#side').classList.add('missed'); $('#p-go').classList.remove('hold'); $('#p-go').style.setProperty('--t', rest * SPD + 'ms');
     if (el) el.classList.add('bad');
     if (o.kind === 'tap') { targetEls(o).forEach(function (e) { e.classList.add('good'); }); }
     else { var bs = $('#p-choices').children; o.choices.forEach(function (c, i) { if (c.ok) bs[i].classList.add('good'); }); }
@@ -547,8 +544,9 @@ function result(ok, el, how) {
     if (!o.retry) { var again = {}; for (var k in o) again[k] = o[k]; again.retry = true; G.queue.push(again); G.dots.push(''); again.dotIdx = G.dots.length - 1; G.total++; G.dots[o.dotIdx] = 'bad'; }
     setHud();
     var g0 = G, done = false;
-    G.skip = function () { if (done) return; done = true; if (G === g0) { G.skip = null; $('#toast').classList.remove('on'); nextOrder(); } };
-    setTimeout(G.skip, rest * SPD);
+    G.skip = function () { if (done) return; done = true; if (G === g0) { G.skip = null; nextOrder(); } };
+    X.show(map, o, el ? (how === 'tap' ? el.dataset.id : +el.dataset.i) : null);
+    var auto = setTimeout(G.skip, rest * SPD); G.hold = function () { clearTimeout(auto); $('#p-go').classList.add('hold'); };
   }
 }
 
@@ -584,12 +582,12 @@ function showResult(win, stars, bonus) {
   show('result');
   $('#r-title').textContent = !win ? '배달이 멈췄어요' : G.idx === 11 ? (G.track === 'a' ? '지도왕이 됐어요!' : '택배왕이 됐어요!') : '배달 완료!';
   $('#r-stars').innerHTML = win ? starSvg(stars >= 1, 64) + starSvg(stars >= 2, 64) + starSvg(stars >= 3, 64) : '<svg viewBox="-26 -22 52 44" width="120" height="76">' + VG[S.veh] + '</svg>';
-  $('#r-line1').textContent = win ? '배달한 상자 ' + G.done + '개 · 코인 +' + G.coins : '괜찮아요!' + (G.coins ? ' 코인 +' + G.coins + '은 가져가요' : '');
-  $('#r-line2').textContent = win ? (G.best >= 3 ? '최고 연속 ' + G.best + '번!' : (stars === 3 ? '하트를 하나도 안 잃었어요!' : '한 번도 안 틀리면 별이 3개예요.')) : '다시 하면 더 잘할 수 있어요!';
+  $('#r-line1').textContent = '배달한 상자 ' + G.done + '개, 코인 +' + G.coins;
+  $('#r-line2').textContent = win ? (G.best >= 3 ? '최고 연속 ' + G.best + '번!' : (stars === 3 ? '하트를 하나도 안 잃었어요!' : '한 번도 안 틀리면 별이 3개예요.')) : '하트를 다 썼어요.';
   var nh = ''; G.newStamps.forEach(function (id) { nh += stampSvg(K.RID[id], 1); });
   $('#r-new').innerHTML = nh;
   var mh = G.misses.slice(0, 3).map(function (m) { return '· ' + esc(m.text.replace(/ ?배달해요!?$/, '').replace(/!$/, '')) + ' → <b>' + esc(m.ans) + '</b>' + (m.why ? ' <span class="why">' + esc(m.why) + '</span>' : ''); }).join('<br>');
-  var mb = $('#r-miss'); mb.innerHTML = mh ? '<div>다시 볼까요?</div>' + mh : ''; mb.classList.toggle('on', !!mh);
+  var mb = $('#r-miss'); mb.innerHTML = mh ? '<div>틀린 주문</div>' + mh : ''; mb.classList.toggle('on', !!mh);
   var hasNext = win && G.idx + 1 < K.STAGES[G.track].length;
   var bt = '';
   if (hasNext) bt += '<button class="big green small" id="b-next">다음 단계</button>';
@@ -610,8 +608,9 @@ function showResult(win, stars, bonus) {
 }
 
 /* ---------- 버튼 ---------- */
-$('#go-a').onclick = function () { SFX.tap(); goStages('a'); };
-$('#go-b').onclick = function () { SFX.tap(); goStages('b'); };
+function enter(tr) { SFX.tap(); if (K.STAGES[tr].some(function (s, i) { return S.stars[tr + (i + 1)]; })) goStages(tr); else startStage(tr, 0); } // 처음이면 1단계로 바로 들어간다
+$('#go-a').onclick = function () { enter('a'); };
+$('#go-b').onclick = function () { enter('b'); };
 $('#go-garage').onclick = function () { SFX.tap(); goGarage('title'); };
 $('#go-stamps').onclick = function () { SFX.tap(); goStamps('title'); };
 $('#s-back').onclick = function () { SFX.tap(); goTitle(); };
