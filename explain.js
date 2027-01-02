@@ -92,9 +92,10 @@ function compass(id, eight, good, bad) {
   var old = map.querySelector('#mcomp'); if (old) old.style.opacity = 0;
   K.DIR4.concat(eight ? K.DIR8 : []).forEach(function (n) {
     var v = K.DIRS[n], hot = n === good || n === bad, col = n === good ? OK : NO, two = n.length > 1, r = hot ? 15 : 12.5, w = two ? r * 2.75 : r * 2;
-    var q = add('g', { transform: 'translate(' + v[0] * 42 + ' ' + v[1] * 42 + ')' }, null, g);
+    var up = v[1] < 0, far = up ? hot ? two ? 35 : 31 : 40 : two ? 44 : hot ? 46 : 44, t = up ? two ? 28 : 22 : v[1] && !two ? 24 : two ? 31 : 27; // 위쪽 건물의 이름과 출발 건물의 이름을 덮지 않는 자리와 꼬리 길이
+    var q = add('g', { transform: 'translate(' + v[0] * (up && two && hot ? 36 : 42) + ' ' + v[1] * far + ')' }, null, g);
     if (hot) { // 그쪽을 가리키는 꼬리
-      var l = Math.hypot(v[0], v[1]), ux = v[0] / l, uy = v[1] / l, t = two ? 31 : 27;
+      var l = Math.hypot(v[0], v[1]), ux = v[0] / l, uy = v[1] / l;
       add('path', { d: 'M' + ux * t + ' ' + uy * t + 'L' + (ux * 8 - uy * 13) + ' ' + (uy * 8 + ux * 13) + 'L' + (ux * 8 + uy * 13) + ' ' + (uy * 8 - ux * 13) + 'Z', fill: col, stroke: '#fff', 'stroke-width': 2, 'stroke-linejoin': 'round' }, null, q);
     }
     add('rect', { x: -w / 2, y: -r, width: w, height: 2 * r, rx: r, fill: hot ? col : '#fff', stroke: hot ? 'none' : INK, 'stroke-width': 2 }, null, q);
@@ -105,10 +106,10 @@ function compass(id, eight, good, bad) {
 function count(id, dx, dy, words, wait) {
   var c = K.cellOf(id), k = Math.max(Math.abs(dx), Math.abs(dy)), vx = Math.sign(dx), vy = Math.sign(dy);
   for (var i = 1; i <= k; i++) {
-    var a = cell(c[0] + vx * (i - 1), c[1] + vy * (i - 1)), b = cell(c[0] + vx * i, c[1] + vy * i), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (vy < 0 ? 9 : 0)], t = wait + (i - 1) * .34;
+    var a = cell(c[0] + vx * (i - 1), c[1] + vy * (i - 1)), b = cell(c[0] + vx * i, c[1] + vy * i), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + (vy < 0 ? 11 : vy > 0 ? 4 : 0)], t = wait + (i - 1) * .34;
     var g = add('g', { 'class': 'wpop', style: late(t) }), fs = 17, wd = add('text', { 'font-size': fs, 'font-weight': 900, 'text-anchor': 'middle', fill: '#fff' }, words(i), g), w = Math.max(28, wd.getBBox().width + 16), h = 27;
     wd.setAttribute('x', m[0]); wd.setAttribute('y', m[1] + 6);
-    var s = (vx ? w / 2 : h / 2) + 11, q = 11, px = m[0] + vx * s, py = m[1] + vy * s;
+    var s = vx ? w / 2 + 11 : h / 2 + (vy < 0 ? 9 : 12), q = 11, px = m[0] + vx * s, py = m[1] + vy * s;
     g.insertBefore(add('path', { d: 'M' + px + ' ' + py + 'L' + (px - vx * q - vy * q) + ' ' + (py - vy * q - vx * q) + 'L' + (px - vx * q + vy * q) + ' ' + (py - vy * q + vx * q) + 'Z', fill: OK, stroke: '#fff', 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, null, g), wd);
     g.insertBefore(add('rect', { x: m[0] - w / 2, y: m[1] - h / 2, width: w, height: h, rx: 14, fill: OK, stroke: '#fff', 'stroke-width': 2.4 }, null, g), wd);
     block(m[0], m[1], w / 2, h / 2);
