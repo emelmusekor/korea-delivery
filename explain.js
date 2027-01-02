@@ -56,7 +56,7 @@ function tag(x, y, r, text, col, d, size, first, spots) {
   box.setAttribute('x', b[0]); box.setAttribute('y', b[1]); box.setAttribute('width', w); box.setAttribute('height', h);
   t.setAttribute('x', best.cx); t.setAttribute('y', best.cy + fs * .36);
   if (best.tail) { // 가리키는 꼬리
-    var dx = x - best.cx, dy = y - best.cy, side = Math.abs(dx) / w > Math.abs(dy) / h, q = 7 * unit, ex, ey;
+    var dx = x - best.cx, dy = y - best.cy, side = best.tail === 2 || Math.abs(dx) / w > Math.abs(dy) / h, q = 7 * unit, ex, ey;
     if (side) { ex = best.cx + Math.sign(dx) * w / 2; ey = Math.max(b[1] + q + 3, Math.min(b[1] + h - q - 3, y)); tip.setAttribute('d', 'M' + ex + ' ' + (ey - q) + 'l' + Math.sign(dx) * q * 1.2 + ' ' + q + 'l' + -Math.sign(dx) * q * 1.2 + ' ' + q + 'z'); }
     else { ey = best.cy + Math.sign(dy) * h / 2; ex = Math.max(b[0] + q + 5, Math.min(b[0] + w - q - 5, x)); tip.setAttribute('d', 'M' + (ex - q) + ' ' + ey + 'l' + q + ' ' + Math.sign(dy) * q * 1.2 + 'l' + q + ' ' + -Math.sign(dy) * q * 1.2 + 'z'); }
   }
@@ -185,13 +185,13 @@ function raise(after) {
   }
   var t0 = performance.now(), ms = X.fast || up ? 1 : 750;
   draw(up ? 1 : 0);
-  (function step(now) { if (me !== run) return; var k = Math.max(0, Math.min(1, (now - t0) / ms)); draw(k * k * (3 - 2 * k)); if (k < 1) (X.fast ? function (f) { setTimeout(function () { f(performance.now()); }, 16); } : requestAnimationFrame)(step); else if (after) { root.parentNode.appendChild(root); after(rings); } })(t0);
+  (function step(now) { if (me !== run) return; var k = Math.max(0, Math.min(1, (now - t0) / ms)); draw(k * k * (3 - 2 * k)); if (k < 1) (X.fast ? function (f) { setTimeout(function () { f(performance.now()); }, 16); } : requestAnimationFrame)(step); else if (after) { root.parentNode.appendChild(root); num.forEach(function (g) { soft.push([g.p[0] - 23, spot(g.p[0], g.p[1], g.p[2], 1) - 11, 46, 22]); }); after(rings, marks); } })(t0);
 }
 function house(id) { return K.HH.filter(function (h) { return h.id === id; })[0]; }
 function hill(o, pick, hint) {
-  raise(hint ? null : function (rings) {
+  raise(hint ? null : function (rings, marks) {
     var key = o.key || '', L = K.HL, hh = function (h) { return [h.x, spot(h.x, h.y, h.level, 1)]; };
-    K.HH.forEach(function (h) { var p = hh(h); block(p[0], p[1], 15); });
+    K.HH.forEach(function (h) { var p = hh(h); block(p[0], p[1], 15); block(p[0] + 13, p[1] - 13, 10); });
     var say = function (id, col, d) { var h = house(id), p = hh(h); tag(p[0], p[1], 16, h.letter + ' ' + h.level + 'm', col, d); };
     if (o.kind === 'tap') {
       var lv = +key.slice(3);
@@ -201,8 +201,12 @@ function hill(o, pick, hint) {
     }
     if (/^hq:d([gndrmb]a){2}$/.test(key)) { // 두 집의 높이 차이
       var a = house(key.slice(4, 6)), b = house(key.slice(6, 8)), lo = a.level < b.level ? a : b, hi = lo === a ? b : a, pl = hh(lo), ph = hh(hi), yl = BASE - lo.level * UP, yh = BASE - hi.level * UP, x = 512;
-      [[pl, yl], [ph, yh]].forEach(function (q) { add('path', { d: 'M' + q[0][0] + ' ' + q[0][1] + 'L' + q[0][0] + ' ' + q[1] + 'H' + x, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '6 5', 'class': 'wpop', style: late(.3) }); });
-      arrow([x, yl], [x, yh + 2], OK, 7, .55, .5); tag(x - 4, (yl + yh) / 2, 8, (hi.level - lo.level) + 'm', OK, .95, 23, 3);
+      [[pl, yl], [ph, yh]].forEach(function (q) { root.insertBefore(add('path', { d: 'M' + q[0][0] + ' ' + q[0][1] + 'L' + q[0][0] + ' ' + q[1] + 'H' + x, fill: 'none', stroke: INK, 'stroke-width': 2.5, 'stroke-dasharray': '6 5', 'class': 'wpop', style: late(.3) }), marks); }); // 높이 숫자 아래로 깐다
+      arrow([x, yl], [x, yh + 2], OK, 7, .55, .5);
+      tag(x - 4, (yl + yh) / 2, 8, (hi.level - lo.level) + 'm', OK, .95, 23, null, function (w, h) { // 화살표를 따라 오르내리며 집을 피한다. 화살표가 짧거나 옆이 막히면 그 위에 놓는다
+        var top = [[see[0] + see[2] - w / 2 - 6, yh - 12 * unit - h / 2, 1]], side = [0, .3, -.3, .6, -.6, .9, -.9].map(function (k) { return [x - 12 - 10 * unit - w / 2, (yl + yh) / 2 + k * Math.max(0, yl - yh - h) / 2, 2]; }); // 2는 꼬리를 옆으로 낸다
+        return yl - yh < h * 1.7 ? top.concat(side) : side.concat(top);
+      });
       say(lo.id, INK, .1); say(hi.id, INK, .1); return;
     }
     var put = function (x, y, text, col, d, cx, cy) { tag(x, y, 8, text, col, d, 19, null, function () { return [[cx, cy, 1]]; }); }; // 집과 높이 숫자를 피해 정해 둔 자리

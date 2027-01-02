@@ -94,7 +94,9 @@ function pick(){
   $('#ex').innerHTML=[all[0],mid].map(o=>`<li>${o.text}</li>`).join('');
   $('#what').textContent=`${TR[tr]} ${n}단계`;$('#url').value=u;$('#try').href='index.html'+q;QR.draw($('#qr'),u,6);
 }
-$('#list').onclick=e=>{const b=e.target.closest('button');if(b){tr=b.dataset.t;n=+b.dataset.n;pick()}};
+$('#list').onclick=e=>{const b=e.target.closest('button');if(b){tr=b.dataset.t;n=+b.dataset.n;pick();up()}};
+// 좁은 화면에서는 QR이 목록 위에 있으니 고른 뒤 그 자리로 올라간다
+function up(){const s=$('.send');if(getComputedStyle(s).order==='-1'&&s.getBoundingClientRect().top<0)s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 $('#copy').onclick=async()=>{const i=$('#url');let ok=false;try{await navigator.clipboard.writeText(i.value);ok=true}catch(e){i.focus();i.select();try{ok=document.execCommand('copy')}catch(x){}}
   $('#copy').textContent=ok?'복사했습니다':'주소를 길게 눌러 복사하세요';setTimeout(()=>$('#copy').textContent='주소 복사',1800)};
 $('#reset').onclick=()=>{if(!confirm('이 기기에 저장된 코인, 별, 도장 기록을 모두 지울까요?'))return;try{localStorage.removeItem('korea-delivery:save')}catch(e){}$('#msg').textContent='지웠습니다.'};
